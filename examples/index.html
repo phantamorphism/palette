@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" id="look" disabled href="../../looks/cell.css">
+<link rel="stylesheet" href="page.css">
+<script type="importmap">{ "imports": { "@phantamorphism/palette": "../palette.js" } }</script>
+<script type="module" src="page.js"></script>
+</head>
+<body class="ui whole">
+<ui-shell remember="examples">
+  <nav slot="side" class="pad" aria-label="Examples">
+    <!--NAV-->
+  </nav>
+  <div class="main">
+    <header class="ui-bar">
+      <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Examples" title="Examples"><ui-icon name="side"></ui-icon></button>
+      <h1 class="ui-title">Palette</h1>
+      <a class="ui-button" href="workspace.html">Workspace</a>
+      <select class="ui-input" id="looks" aria-label="Look"></select>
+      <button class="ui-button ui-plain ui-only" id="theme" aria-label="Light or dark" title="Light or dark"><ui-icon name="moon"></ui-icon></button>
+    </header>
+    <main class="scroll">
+      <section id="tokens" class="part"><h2 class="ui-title">Tokens</h2><p class="about">Every color, size and font comes from one of these. A look is a file that sets some of them: choose one above and nothing else on this page changes.</p><!--TOKENS--></section>
+      <!--PARTS-->
+    </main>
+  </div>
+</ui-shell>
+</body>
+</html>

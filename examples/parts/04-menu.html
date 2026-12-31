@@ -1,0 +1,31 @@
+<!--
+Menu
+Doing something
+For what is done now and then, so it needn't stand in a bar. Arrows, Home, End and first letters move in it. An item with `aria-checked` can be on or off, and in a group of them one is chosen. Your own click handlers on the items do the work.
+-->
+<div class="ui-row">
+  <button class="ui-button" id="doc-more">Document<ui-icon name="down"></ui-icon></button>
+  <ui-menu for="doc-more">
+    <button><ui-icon name="edit"></ui-icon>Rename</button>
+    <button><ui-icon name="folder"></ui-icon>Move to a folder</button>
+    <button disabled><ui-icon name="undo"></ui-icon>Undo</button>
+    <hr>
+    <button class="ui-danger"><ui-icon name="trash"></ui-icon>Delete</button>
+  </ui-menu>
+
+  <button class="ui-button" id="sort">Sort<ui-icon name="down"></ui-icon></button>
+  <ui-menu for="sort" id="sorts">
+    <div role="group" aria-label="Sort by">
+      <button aria-checked="true">Last changed</button>
+      <button aria-checked="false">Name</button>
+      <button aria-checked="false">Size</button>
+    </div>
+  </ui-menu>
+</div>
+<script type="module">
+  const sorts = document.getElementById("sorts");
+  sorts.addEventListener("click", (e) => {
+    const chosen = e.target.closest("button");
+    if (chosen) for (const b of sorts.querySelectorAll("button")) b.setAttribute("aria-checked", b === chosen);
+  });
+</script>

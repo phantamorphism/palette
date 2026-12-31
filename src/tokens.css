@@ -1,0 +1,79 @@
+/* The tokens. Every other file uses these and holds no color, size or font of its own.
+   To give a project its own look, set the ones that differ after this file: see looks/. */
+:root {
+  color-scheme: light dark;
+
+  /* Color: what things stand on */
+  --ui-page: light-dark(#ffffff, #15171a); /* The page itself */
+  --ui-surface: light-dark(#f4f5f7, #0f1113); /* Beside or under the page: a side, a quoted part, a message of yours */
+  --ui-field: light-dark(#ffffff, #1c1f23); /* Inside a field, a menu or a dialog */
+
+  /* Color: text and lines */
+  --ui-text: light-dark(#191c21, #e9ebee); /* Text */
+  --ui-soft: light-dark(#5b6270, #a0a7b3); /* Text that matters less, and quiet icons */
+  --ui-line: light-dark(#dfe2e7, #2d3238); /* A line between things, and the edge of a button */
+  --ui-edge: light-dark(#858c98, #6f7682); /* The edge of a field. At least 3:1 on what is around it */
+
+  /* Color: meaning */
+  --ui-accent: light-dark(#2348b8, #9ab4ff); /* The one strong button, and what is chosen */
+  --ui-on-accent: light-dark(#ffffff, #0e1a3c); /* Text on the accent */
+  --ui-focus: light-dark(#1f6fe0, #7fb0ff); /* The ring on what has the keyboard */
+  --ui-ok: light-dark(#1a7440, #62d08f); /* It works, it runs, it is done */
+  --ui-wait: light-dark(#875600, #efbd66); /* It takes a while, or needs a look */
+  --ui-bad: light-dark(#b0271d, #ff9c92); /* It failed, or it takes something away */
+  --ui-shade: light-dark(rgb(16 18 22 / .38), rgb(0 0 0 / .6)); /* Over the page, behind a dialog */
+
+  /* Color: telling people, agents and kinds apart. colorOf(name) picks one */
+  --ui-who-1: light-dark(#ad2155, #ff8fb3);
+  --ui-who-2: light-dark(#1860a5, #74b8f5);
+  --ui-who-3: light-dark(#a43b0a, #ffa06b);
+  --ui-who-4: light-dark(#5f3dc4, #b9a2fd);
+  --ui-who-5: light-dark(#0b6575, #5fd0e0);
+  --ui-who-6: light-dark(#7c4b05, #e6b455);
+  --ui-who-7: light-dark(#872d8c, #e59bea);
+  --ui-who-8: light-dark(#216630, #7fd48f);
+
+  /* Letters */
+  --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif; /* Everything that isn't code */
+  --ui-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; /* Code, paths and logs */
+  --ui-size-small: 12.5px; /* Hints, times and counts */
+  --ui-size-text: 14px; /* Text and controls */
+  --ui-size-title: 16px; /* The title of a panel, a dialog or a section */
+  --ui-size-head: 22px; /* The title of a page */
+  --ui-leading: 1.45; /* Height of a line of text */
+  --ui-weight-control: 550; /* Text on a button */
+  --ui-weight-strong: 620; /* Names and titles */
+
+  /* Sizes */
+  --ui-size-control: 34px; /* Height of a button or a field with a mouse */
+  --ui-size-touch: 44px; /* The same with a finger */
+  --ui-size-icon: 18px; /* An icon */
+  --ui-space-1: 4px; /* Inside one thing */
+  --ui-space-2: 8px; /* Between things that belong together */
+  --ui-space-3: 12px;
+  --ui-space-4: 16px; /* Around the content of a panel or a card */
+  --ui-space-5: 24px; /* Between sections */
+  --ui-space-6: 32px;
+  --ui-side: 264px; /* Width of the side of a shell */
+  --ui-panel: 360px; /* Width of a panel */
+
+  /* Shape and movement */
+  --ui-round-small: 5px; /* Corners of a mark or a row in a menu */
+  --ui-round: 7px; /* Corners of a button, a field or a row */
+  --ui-round-card: 11px; /* Corners of a card, a menu, a dialog or a message */
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 32px rgb(0 0 0 / .18); /* Under what floats over the page */
+  --ui-time: .14s; /* How long a change of color or place takes. 0s for people who ask for less movement */
+}
+@media (prefers-reduced-motion: reduce) { :root { --ui-time: 0s } }
+
+/* Light or dark, whatever the system says. On <html>, or on any part of a page. */
+[data-theme=light] { color-scheme: light }
+[data-theme=dark] { color-scheme: dark }
+
+/* Worked out from the ones above, again wherever the theme changes. */
+:root, [data-theme] {
+  --ui-button: var(--ui-field); /* Inside a button */
+  --ui-button-edge: var(--ui-line); /* The edge of a button */
+  --ui-hover: color-mix(in srgb, var(--ui-text) 6%, transparent); /* Over what is there, under the mouse */
+  --ui-picked: color-mix(in srgb, var(--ui-text) 10%, transparent); /* Over what is there, when it is the one */
+}

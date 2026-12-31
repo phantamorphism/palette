@@ -1,0 +1,10 @@
+<!--
+Icon
+Doing something
+Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24.
+-->
+<ul class="icons" id="icons"></ul>
+<script type="module">
+  import { h, icon, iconNames } from "@phantamorphism/palette";
+  document.getElementById("icons").append(...iconNames().map((name) => h("li", {}, icon(name), h("small", {}, name))));
+</script>

@@ -1,0 +1,3 @@
+node_modules/
+# The examples are put together by `npm start`. The rest of dist/ is committed, so that using it takes no build.
+dist/examples/

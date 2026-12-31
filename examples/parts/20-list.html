@@ -1,0 +1,16 @@
+<!--
+List
+Finding your way
+Rows to pick from. The one that is open gets `aria-current="true"`. Give a row an icon or a face, a second line in `small`, and something at its end. A `details` with `ui-group` holds rows that open and close.
+-->
+<ul class="ui-list narrow">
+  <li><a class="ui-item" href="#list" aria-current="true"><ui-icon name="page"></ui-icon><span class="ui-item-text">Launch plan<small>Ada, 4 min ago</small></span></a></li>
+  <li><a class="ui-item" href="#list"><ui-avatar name="Notes" kind="app"></ui-avatar><span class="ui-item-text">Notes</span><small>42 MB</small><i class="ui-dot ui-is-ok" role="img" aria-label="Running"></i></a></li>
+  <li><details class="ui-group" open>
+    <summary class="ui-item"><span class="ui-item-text">Clients</span><small>2</small></summary>
+    <ul class="ui-list">
+      <li><a class="ui-item" href="#list"><span class="ui-item-text">Budget for the spring</span></a></li>
+      <li><a class="ui-item" href="#list"><span class="ui-item-text">Who does what</span></a></li>
+    </ul>
+  </details></li>
+</ul>

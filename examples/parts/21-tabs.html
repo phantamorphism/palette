@@ -1,0 +1,21 @@
+<!--
+Tabs
+Finding your way
+For parts of one thing, of which one shows at a time. Arrows, Home and End move between them. Parts with a `data-tab` show and hide by themselves. Without them, listen to `ui-select` and draw what you like. `pills` is the quieter look.
+-->
+<ui-tabs selected="workers">
+  <div role="tablist" aria-label="Settings of Notes">
+    <button value="workers">Workers</button>
+    <button value="windows">Windows</button>
+    <button value="logs">Logs</button>
+  </div>
+  <div data-tab="workers">One worker answers the windows.</div>
+  <div data-tab="windows">One window opens with the app.</div>
+  <div data-tab="logs">Nothing has been printed yet.</div>
+</ui-tabs>
+<ui-tabs pills class="gap-above">
+  <div role="tablist" aria-label="Windows">
+    <button value="notes">Notes</button>
+    <button value="search">Search</button>
+  </div>
+</ui-tabs>

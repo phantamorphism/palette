@@ -1,0 +1,515 @@
+# Palette
+
+> Tokens, styles for plain HTML and a few custom elements, for pages with or without a framework. Load `palette.css`, then `palette.js` as a module. Every example below runs as it is.
+
+Copy `dist/palette.css` and `dist/palette.js` next to your page, or install the package. There is nothing to build and nothing else to load.
+
+```html
+<link rel="stylesheet" href="palette.css">
+<script type="module" src="palette.js"></script>
+<body class="ui">
+  <button class="ui-button ui-main">Save</button>
+</body>
+```
+
+In a script of yours: `import { ask, h, toast } from "./palette.js"`. The examples write `"@phantamorphism/palette"`, which works with a bundler, or in a plain page with an import map:
+
+```html
+<script type="importmap">{ "imports": { "@phantamorphism/palette": "./palette.js" } }</script>
+```
+
+## Rules
+
+- Put `class="ui"` on `<body>`, or around the part of a page that uses the library. It sets the font, the color and the ground.
+- Where HTML has the thing, use it, with a class: `<button class="ui-button">`, `<input class="ui-input">`, `<dialog>`, `<details>`. An element that starts with `ui-` is there only where a browser lacks the behavior.
+- Classes and elements start with `ui-`, tokens with `--ui-`, and so do events: `ui-send`, `ui-select`, `ui-open`, `ui-close`, `ui-stop`, `ui-fold`, `ui-follow`. What an event says is in `event.detail`.
+- No color, size or font of your own where a token says the same.
+- Say what a thing is in ARIA and it looks that way: `aria-current` on the open row, `aria-pressed` on a button that stays down, `aria-busy` on one that works.
+- A button with only an icon needs an `aria-label`.
+- The elements never add, move or remove what you put in them, only say what it is. The one exception is `ui-field`, which adds its mistake at the end.
+- Text goes in as text. `h()`, `ask()` and `toast()` never read markup.
+
+## A look of your own
+
+Set some tokens after `palette.css`. `looks/` has one file for each of artifacts, Cell and System models.
+
+```css
+:root { --ui-accent: light-dark(#7a2e8e, #e3a8f0); --ui-round: 3px; }
+```
+
+Light or dark follows the system. `data-theme="light"` or `"dark"` on `<html>`, or on a part of the page, says otherwise. Check that text can still be read on your colors.
+
+## Inside a shadow root
+
+A page's stylesheet doesn't reach in there, but tokens do. `useStyles(root)` brings the rest.
+
+## With React
+
+React 19 or later uses the elements as they are: `<ui-composer busy={busy} onui-send={(e) => send(e.detail.text)}>`. Load `palette.js` once. For types, add `import type {} from "@phantamorphism/palette/react"`.
+
+## Browsers
+
+Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` and popovers. The app Cell is as new as the Safari on that Mac.
+
+
+## Tokens
+
+- `--ui-page`: The page itself
+- `--ui-surface`: Beside or under the page: a side, a quoted part, a message of yours
+- `--ui-field`: Inside a field, a menu or a dialog
+- `--ui-text`: Text
+- `--ui-soft`: Text that matters less, and quiet icons
+- `--ui-line`: A line between things, and the edge of a button
+- `--ui-edge`: The edge of a field. At least 3:1 on what is around it
+- `--ui-accent`: The one strong button, and what is chosen
+- `--ui-on-accent`: Text on the accent
+- `--ui-focus`: The ring on what has the keyboard
+- `--ui-ok`: It works, it runs, it is done
+- `--ui-wait`: It takes a while, or needs a look
+- `--ui-bad`: It failed, or it takes something away
+- `--ui-shade`: Over the page, behind a dialog
+- `--ui-who-1`: one of eight, picked by colorOf(name)
+- `--ui-who-2`: one of eight, picked by colorOf(name)
+- `--ui-who-3`: one of eight, picked by colorOf(name)
+- `--ui-who-4`: one of eight, picked by colorOf(name)
+- `--ui-who-5`: one of eight, picked by colorOf(name)
+- `--ui-who-6`: one of eight, picked by colorOf(name)
+- `--ui-who-7`: one of eight, picked by colorOf(name)
+- `--ui-who-8`: one of eight, picked by colorOf(name)
+- `--ui-font`: Everything that isn't code
+- `--ui-mono`: Code, paths and logs
+- `--ui-size-small`: Hints, times and counts
+- `--ui-size-text`: Text and controls
+- `--ui-size-title`: The title of a panel, a dialog or a section
+- `--ui-size-head`: The title of a page
+- `--ui-leading`: Height of a line of text
+- `--ui-weight-control`: Text on a button
+- `--ui-weight-strong`: Names and titles
+- `--ui-size-control`: Height of a button or a field with a mouse
+- `--ui-size-touch`: The same with a finger
+- `--ui-size-icon`: An icon
+- `--ui-space-1`: Inside one thing
+- `--ui-space-2`: Between things that belong together
+- `--ui-space-3`: one of eight, picked by colorOf(name)
+- `--ui-space-4`: Around the content of a panel or a card
+- `--ui-space-5`: Between sections
+- `--ui-space-6`: one of eight, picked by colorOf(name)
+- `--ui-side`: Width of the side of a shell
+- `--ui-panel`: Width of a panel
+- `--ui-round-small`: Corners of a mark or a row in a menu
+- `--ui-round`: Corners of a button, a field or a row
+- `--ui-round-card`: Corners of a card, a menu, a dialog or a message
+- `--ui-shadow`: Under what floats over the page
+- `--ui-time`: How long a change of color or place takes. 0s for people who ask for less movement
+- `--ui-button`: Inside a button
+- `--ui-button-edge`: The edge of a button
+- `--ui-hover`: Over what is there, under the mouse
+- `--ui-picked`: Over what is there, when it is the one
+
+## Button
+
+For anything that does something. One `ui-main` in a group, and the rest quiet. For going somewhere else, put the class on a link. A button that stays pressed gets `aria-pressed`, and one that works gets `aria-busy`.
+
+```html
+<div class="ui-row">
+  <button class="ui-button ui-main">Merge</button>
+  <button class="ui-button"><ui-icon name="history"></ui-icon>History</button>
+  <button class="ui-button" aria-pressed="true">What changed</button>
+  <button class="ui-button ui-plain">Discard</button>
+  <button class="ui-button ui-danger">Delete</button>
+  <button class="ui-button" aria-busy="true">Saving</button>
+  <button class="ui-button" disabled>Undo</button>
+</div>
+```
+
+## Icon button
+
+Where there is no room for words and the drawing is well known. Always give it an `aria-label`, and the same as `title` for whoever uses a mouse.
+
+```html
+<div class="ui-row">
+  <button class="ui-button ui-only" aria-label="Add" title="Add"><ui-icon name="plus"></ui-icon></button>
+  <button class="ui-button ui-plain ui-only" aria-label="Settings" title="Settings"><ui-icon name="sliders"></ui-icon></button>
+  <button class="ui-button ui-plain ui-only" aria-label="Chat" title="Chat" aria-pressed="true"><ui-icon name="chat"></ui-icon></button>
+  <button class="ui-button ui-main ui-only" aria-label="Send" title="Send"><ui-icon name="send"></ui-icon></button>
+</div>
+```
+
+## Icon
+
+Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24.
+
+```html
+<ul class="icons" id="icons"></ul>
+<script type="module">
+  import { h, icon, iconNames } from "@phantamorphism/palette";
+  document.getElementById("icons").append(...iconNames().map((name) => h("li", {}, icon(name), h("small", {}, name))));
+</script>
+```
+
+## Menu
+
+For what is done now and then, so it needn't stand in a bar. Arrows, Home, End and first letters move in it. An item with `aria-checked` can be on or off, and in a group of them one is chosen. Your own click handlers on the items do the work.
+
+```html
+<div class="ui-row">
+  <button class="ui-button" id="doc-more">Document<ui-icon name="down"></ui-icon></button>
+  <ui-menu for="doc-more">
+    <button><ui-icon name="edit"></ui-icon>Rename</button>
+    <button><ui-icon name="folder"></ui-icon>Move to a folder</button>
+    <button disabled><ui-icon name="undo"></ui-icon>Undo</button>
+    <hr>
+    <button class="ui-danger"><ui-icon name="trash"></ui-icon>Delete</button>
+  </ui-menu>
+
+  <button class="ui-button" id="sort">Sort<ui-icon name="down"></ui-icon></button>
+  <ui-menu for="sort" id="sorts">
+    <div role="group" aria-label="Sort by">
+      <button aria-checked="true">Last changed</button>
+      <button aria-checked="false">Name</button>
+      <button aria-checked="false">Size</button>
+    </div>
+  </ui-menu>
+</div>
+<script type="module">
+  const sorts = document.getElementById("sorts");
+  sorts.addEventListener("click", (e) => {
+    const chosen = e.target.closest("button");
+    if (chosen) for (const b of sorts.querySelectorAll("button")) b.setAttribute("aria-checked", b === chosen);
+  });
+</script>
+```
+
+## Dialog
+
+`ask()` stops everything for an answer. Use it before something that can't be taken back, or for one or two fields. For more than that use a panel, where people can still see what they work on. With `run`, it stays until that is done and shows what went wrong.
+
+```html
+<div class="ui-row">
+  <button class="ui-button" id="ask-delete">Delete a draft</button>
+  <button class="ui-button" id="ask-name">Name a folder</button>
+</div>
+<script type="module">
+  import { ask, h, toast } from "@phantamorphism/palette";
+
+  document.getElementById("ask-delete").onclick = async () => {
+    if (await ask({ title: "Delete the draft “Shorter intro”?", text: "It goes for everybody who works on it.", yes: "Delete", danger: true })) toast("Deleted.", { action: { label: "Undo", run: () => toast("It's back.") } });
+  };
+
+  document.getElementById("ask-name").onclick = async () => {
+    const name = h("ui-field", {}, h("label", {}, "Name"), h("input", { class: "ui-input", name: "name", required: true, autocomplete: "off" }), h("small", {}, "Try “Plans”, which is there already."));
+    const made = await ask({ title: "New folder", body: name, yes: "Make it", run: async (data) => {
+      await new Promise((done) => setTimeout(done, 500));
+      if (data.get("name") === "Plans") throw new Error("There is a folder “Plans” already.");
+      return data.get("name");
+    } });
+    if (made) toast(`Made the folder “${made}”.`);
+  };
+</script>
+```
+
+## Field
+
+`ui-field` ties a label, a hint and what is wrong to an input, a select or a textarea. Set its `error` for what your own check finds. What the browser finds, such as an empty field that is `required`, shows in the same place.
+
+```html
+<form class="ui-stack narrow" id="draft-form">
+  <ui-field>
+    <label>Name of the draft</label>
+    <input class="ui-input" name="name" required pattern="[a-z0-9\-]+" placeholder="shorter-intro" autocomplete="off">
+    <small>In lower case, with hyphens.</small>
+  </ui-field>
+  <ui-field>
+    <label>Folder</label>
+    <select class="ui-input" name="folder"><option>Plans</option><option>Clients</option><option>Archive</option></select>
+  </ui-field>
+  <ui-field>
+    <label>What is it for?</label>
+    <textarea class="ui-input" name="why" rows="2"></textarea>
+  </ui-field>
+  <div class="ui-row"><button class="ui-button ui-main">Make the draft</button></div>
+</form>
+<script type="module">
+  import { toast } from "@phantamorphism/palette";
+  document.getElementById("draft-form").onsubmit = (e) => {
+    e.preventDefault();
+    const { name } = e.target.elements;
+    if (name.value === "main") name.closest("ui-field").error = "“main” is the document itself. Choose another name.";
+    else toast(`Made the draft “${name.value}”.`);
+  };
+</script>
+```
+
+## Checkbox and radio
+
+The browser's own, with a label that can be pressed too. Give several that belong together a `fieldset` with a `legend`.
+
+```html
+<div class="ui-stack">
+  <div>
+    <label class="ui-check"><input type="checkbox" checked><span>Save what apps print<small>One file for each app</small></span></label>
+    <label class="ui-check"><input type="checkbox"><span>Start the apps that were running</span></label>
+  </div>
+  <fieldset class="ui-group-of">
+    <legend>Both changed this title</legend>
+    <label class="ui-check"><input type="radio" name="side" checked><span>Keep main<small>Launch plan</small></span></label>
+    <label class="ui-check"><input type="radio" name="side"><span>Take the draft<small>Plan for the launch in May</small></span></label>
+  </fieldset>
+</div>
+```
+
+## One of a few
+
+For two to four short choices that take effect at once. For more, use a select. For parts of a page, use tabs.
+
+```html
+<fieldset class="ui-segmented" aria-label="Show">
+  <label><input type="radio" name="kind" checked>All</label>
+  <label><input type="radio" name="kind">Apps</label>
+  <label><input type="radio" name="kind">Extensions</label>
+</fieldset>
+```
+
+## List
+
+Rows to pick from. The one that is open gets `aria-current="true"`. Give a row an icon or a face, a second line in `small`, and something at its end. A `details` with `ui-group` holds rows that open and close.
+
+```html
+<ul class="ui-list narrow">
+  <li><a class="ui-item" href="#list" aria-current="true"><ui-icon name="page"></ui-icon><span class="ui-item-text">Launch plan<small>Ada, 4 min ago</small></span></a></li>
+  <li><a class="ui-item" href="#list"><ui-avatar name="Notes" kind="app"></ui-avatar><span class="ui-item-text">Notes</span><small>42 MB</small><i class="ui-dot ui-is-ok" role="img" aria-label="Running"></i></a></li>
+  <li><details class="ui-group" open>
+    <summary class="ui-item"><span class="ui-item-text">Clients</span><small>2</small></summary>
+    <ul class="ui-list">
+      <li><a class="ui-item" href="#list"><span class="ui-item-text">Budget for the spring</span></a></li>
+      <li><a class="ui-item" href="#list"><span class="ui-item-text">Who does what</span></a></li>
+    </ul>
+  </details></li>
+</ul>
+```
+
+## Tabs
+
+For parts of one thing, of which one shows at a time. Arrows, Home and End move between them. Parts with a `data-tab` show and hide by themselves. Without them, listen to `ui-select` and draw what you like. `pills` is the quieter look.
+
+```html
+<ui-tabs selected="workers">
+  <div role="tablist" aria-label="Settings of Notes">
+    <button value="workers">Workers</button>
+    <button value="windows">Windows</button>
+    <button value="logs">Logs</button>
+  </div>
+  <div data-tab="workers">One worker answers the windows.</div>
+  <div data-tab="windows">One window opens with the app.</div>
+  <div data-tab="logs">Nothing has been printed yet.</div>
+</ui-tabs>
+<ui-tabs pills class="gap-above">
+  <div role="tablist" aria-label="Windows">
+    <button value="notes">Notes</button>
+    <button value="search">Search</button>
+  </div>
+</ui-tabs>
+```
+
+## Panel
+
+A part of the page with a title that opens and closes. In a shell it stands beside the main part. With `float` it lies over the corner of the page. `show()`, `close()` and `toggle()` move the keyboard there and back, and Escape closes it. `flush` gives its content the whole room, for something that scrolls by itself.
+
+```html
+<button class="ui-button" id="panel-open" aria-pressed="false">Details</button>
+<ui-panel id="float-panel" heading="Details" float>
+  <dl class="ui-facts"><dt>Type</dt><dd>Page</dd><dt>Changed</dt><dd>4 min ago, by Ada</dd><dt>Drafts</dt><dd>2</dd></dl>
+</ui-panel>
+<script type="module">
+  const panel = document.getElementById("float-panel"), button = document.getElementById("panel-open");
+  button.onclick = () => panel.toggle();
+  for (const type of ["ui-open", "ui-close"]) panel.addEventListener(type, () => button.setAttribute("aria-pressed", panel.open));
+</script>
+```
+
+## Shell
+
+The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
+
+```html
+<div class="frame">
+  <ui-shell fold="strip" id="small-shell">
+    <nav slot="side" aria-label="Apps" class="pad">
+      <ul class="ui-list">
+        <li><a class="ui-item" href="#shell" aria-current="true" title="Notes"><ui-avatar name="Notes" kind="app"></ui-avatar><span class="ui-item-text">Notes</span></a></li>
+        <li><a class="ui-item" href="#shell" title="Chat"><ui-avatar name="Chat" kind="app"></ui-avatar><span class="ui-item-text">Chat</span></a></li>
+        <li><a class="ui-item" href="#shell" title="Photos"><ui-avatar name="Photos" kind="app"></ui-avatar><span class="ui-item-text">Photos</span></a></li>
+      </ul>
+    </nav>
+    <div>
+      <header class="ui-bar">
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" title="Apps"><ui-icon name="side"></ui-icon></button>
+        <h3 class="ui-title">Notes</h3>
+        <button class="ui-button">Restart</button>
+      </header>
+      <div class="ui-empty"><p>The main part has whatever room is left.</p></div>
+    </div>
+  </ui-shell>
+</div>
+```
+
+## Notice
+
+For what stays true until something changes, at the place it is about. `ui-is-ok`, `ui-is-wait` and `ui-is-bad` give the tone, and the words have to say it too. Something that just went wrong gets `role="alert"`.
+
+```html
+<div class="ui-stack">
+  <div class="ui-notice"><ui-icon name="info"></ui-icon><span class="ui-grow">This is a draft. Nothing here is in the main document until you merge it.</span><button class="ui-button">What changed</button></div>
+  <div class="ui-notice ui-is-ok"><ui-icon name="check"></ui-icon><span class="ui-grow">Merged into the main document.</span></div>
+  <div class="ui-notice ui-is-wait"><ui-icon name="refresh"></ui-icon><span class="ui-grow">Not connected. Trying again.</span></div>
+  <div class="ui-notice ui-is-bad"><ui-icon name="warn"></ui-icon><span class="ui-grow">Port 4500 is taken by another app.</span></div>
+</div>
+```
+
+## Toast
+
+`toast()` says that something is done, for five seconds, or ten when there is something to press or it failed. It waits while the mouse or the keyboard is on it. Never let it be the only place that says something important.
+
+```html
+<div class="ui-row">
+  <button class="ui-button" id="toast-undo">Move a document</button>
+  <button class="ui-button" id="toast-bad">Fail at something</button>
+</div>
+<script type="module">
+  import { toast } from "@phantamorphism/palette";
+  document.getElementById("toast-undo").onclick = () => toast("Moved to Clients.", { action: { label: "Undo", run: () => toast("Back where it was.") } });
+  document.getElementById("toast-bad").onclick = () => toast("The picture could not be sent.", { tone: "bad" });
+</script>
+```
+
+## Nothing here yet
+
+In place of a list or a page that has nothing in it: say so, say why, and offer what to do.
+
+```html
+<div class="ui-empty">
+  <h3 class="ui-title">No apps yet</h3>
+  <p>An app is a folder with an app.json. Each one runs in a process of its own.</p>
+  <div class="ui-row"><button class="ui-button ui-main">Browse the marketplace</button><button class="ui-button">Add app</button></div>
+</div>
+```
+
+## Chip, dot and face
+
+Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has a square mark. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
+
+```html
+<div class="ui-row" id="who">
+  <span class="ui-chip ui-bare">Draft</span>
+  <span class="ui-row"><i class="ui-dot ui-is-ok"></i> Running</span>
+  <span class="ui-row"><i class="ui-dot ui-is-wait"></i> Starting</span>
+  <span class="ui-row"><i class="ui-dot ui-is-bad"></i> Failed</span>
+  <span class="ui-row"><i class="ui-dot"></i> Stopped</span>
+</div>
+<script type="module">
+  import { colorOf, h } from "@phantamorphism/palette";
+  document.getElementById("who").prepend(...[["Ada", "person", "looking"], ["Claude", "agent", "working"], ["Sam", "person", "looking"]].map(([name, kind, doing]) =>
+    h("span", { class: `ui-chip ui-${kind}`, style: { "--who": colorOf(name) } }, name, h("small", {}, doing))),
+    ...["Ada", "Claude", "Sam", "Notes"].map((name, i) => h("ui-avatar", { name, kind: ["person", "agent", "person", "app"][i] })));
+</script>
+```
+
+## Card
+
+For things that people compare or choose from, side by side. The link or button with `ui-cover` reaches over the whole card, and other buttons still work. For a long list, use rows.
+
+```html
+<div class="ui-grid">
+  <article class="ui-card">
+    <div class="ui-row"><ui-avatar name="Photos" kind="app" style="--ui-avatar: 40px"></ui-avatar><div><button class="ui-cover ui-title">Photos</button><small class="ui-soft">App</small></div></div>
+    <p class="ui-soft">Albums that you can share with a link.</p>
+    <div class="ui-row"><span class="ui-grow ui-soft">Installed</span><button class="ui-button" aria-label="Open Photos">Open</button></div>
+  </article>
+  <article class="ui-card">
+    <div class="ui-row"><ui-avatar name="Dice" kind="app" style="--ui-avatar: 40px"></ui-avatar><div><button class="ui-cover ui-title">Dice</button><small class="ui-soft">Extension for Chat</small></div></div>
+    <p class="ui-soft">Adds /roll to every conversation.</p>
+    <div class="ui-row"><span class="ui-grow"></span><button class="ui-button ui-main" aria-label="Install Dice">Install</button></div>
+  </article>
+</div>
+```
+
+## Names with values, and a table
+
+`ui-facts` on a `dl` for what one thing is. `ui-table` for many of the same kind, with `ui-number` on what people compare by size.
+
+```html
+<div class="ui-stack">
+  <dl class="ui-facts"><dt>Version</dt><dd>1.2.0</dd><dt>Network</dt><dd>The public internet</dd><dt>Folder</dt><dd><code class="ui-mono">~/apps/notes</code></dd></dl>
+  <table class="ui-table">
+    <tr><th>Class</th><th class="ui-number">Objects</th><th class="ui-number">Size</th></tr>
+    <tr><td><code class="ui-mono">Notebook</code></td><td class="ui-number">128</td><td class="ui-number">3.4 MB</td></tr>
+    <tr><td><code class="ui-mono">Index</code></td><td class="ui-number">1</td><td class="ui-number">72 KB</td></tr>
+  </table>
+</div>
+```
+
+## Prose and code
+
+`ui-prose` around text that came as paragraphs, lists and code, such as Markdown that you have turned into elements. The library doesn't do that turning. `ui-code` for code by itself, and `ui-key` for a key.
+
+```html
+<div class="ui-prose">
+  <p>Run the build, then open the page. Press <kbd class="ui-key">Esc</kbd> to leave.</p>
+  <ul><li>One stylesheet, <code>palette.css</code></li><li>One script, <code>palette.js</code></li></ul>
+  <pre><code>import { h, toast } from "@phantamorphism/palette";
+toast("Ready.");</code></pre>
+  <blockquote>Text goes in as text, never as markup.</blockquote>
+</div>
+```
+
+## Message
+
+What was said. `ui-mine` is for the reader's own words, on the other side and in a bubble. `ui-working` says what an agent is doing right now. Answers to choose from are plain buttons in a row.
+
+```html
+<div class="ui-stack">
+  <article class="ui-message ui-mine" aria-label="You"><p>Make the intro half as long.</p></article>
+  <article class="ui-message">
+    <header><ui-avatar name="Claude" kind="agent" style="--ui-avatar: 20px"></ui-avatar>Claude<small>14:32</small></header>
+    <div class="ui-prose"><p>I cut it to two sentences and kept the date. Should the budget stay in?</p></div>
+    <div class="ui-row"><button class="ui-button">Keep it</button><button class="ui-button">Move it to the end</button></div>
+  </article>
+  <p class="ui-working">Reading the budget</p>
+</div>
+```
+
+## Log
+
+For what grows at its end: a conversation, or what a program prints. It follows the end until somebody scrolls up to read, and then a button leads back. Give it a height and a `label`. While an answer comes in word by word, set `aria-busy="true"` on the message, so a screen reader waits for all of it.
+
+```html
+<ui-log id="lines" label="What Notes prints" class="short ui-mono" style="--ui-gap: 2px"></ui-log>
+<div class="ui-row gap-above"><button class="ui-button" id="print">Print ten lines</button></div>
+<script type="module">
+  import { h } from "@phantamorphism/palette";
+  const log = document.getElementById("lines");
+  let n = 0;
+  const print = (times) => { for (let i = 0; i < times; i++) log.append(h("div", {}, `${String(++n).padStart(3, "0")}  GET /notes/${n * 7 % 40} 200`)); };
+  print(12);
+  document.getElementById("print").onclick = () => print(10);
+</script>
+```
+
+## Composer
+
+Where somebody writes a message. Enter sends, Shift and Enter makes a new line, and on a phone the button sends. `ui-send` carries the text. Set `busy` while an answer comes, and Send turns into Stop, which gives `ui-stop`. `slot="about"` is for what goes along with the words, and `slot="tools"` for buttons.
+
+```html
+<ui-composer id="write" class="narrow">
+  <span slot="about" class="ui-chip ui-bare">About “Budget for the spring”</span>
+  <textarea aria-label="Message to Claude" placeholder="What should change?"></textarea>
+  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" title="Attach a file"><ui-icon name="attach"></ui-icon></button>
+</ui-composer>
+<p class="ui-soft" id="sent" role="status">Nothing sent yet.</p>
+<script type="module">
+  const write = document.getElementById("write"), sent = document.getElementById("sent");
+  let timer;
+  write.addEventListener("ui-send", (e) => { sent.textContent = `Sent: ${e.detail.text}`; write.busy = true; timer = setTimeout(() => { write.busy = false; }, 3000); });
+  write.addEventListener("ui-stop", () => { clearTimeout(timer); write.busy = false; sent.textContent = "Stopped."; });
+</script>
+```

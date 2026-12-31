@@ -1,0 +1,14 @@
+<!--
+Toast
+Saying something
+`toast()` says that something is done, for five seconds, or ten when there is something to press or it failed. It waits while the mouse or the keyboard is on it. Never let it be the only place that says something important.
+-->
+<div class="ui-row">
+  <button class="ui-button" id="toast-undo">Move a document</button>
+  <button class="ui-button" id="toast-bad">Fail at something</button>
+</div>
+<script type="module">
+  import { toast } from "@phantamorphism/palette";
+  document.getElementById("toast-undo").onclick = () => toast("Moved to Clients.", { action: { label: "Undo", run: () => toast("Back where it was.") } });
+  document.getElementById("toast-bad").onclick = () => toast("The picture could not be sent.", { tone: "bad" });
+</script>

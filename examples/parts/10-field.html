@@ -1,0 +1,30 @@
+<!--
+Field
+Filling in
+`ui-field` ties a label, a hint and what is wrong to an input, a select or a textarea. Set its `error` for what your own check finds. What the browser finds, such as an empty field that is `required`, shows in the same place.
+-->
+<form class="ui-stack narrow" id="draft-form">
+  <ui-field>
+    <label>Name of the draft</label>
+    <input class="ui-input" name="name" required pattern="[a-z0-9\-]+" placeholder="shorter-intro" autocomplete="off">
+    <small>In lower case, with hyphens.</small>
+  </ui-field>
+  <ui-field>
+    <label>Folder</label>
+    <select class="ui-input" name="folder"><option>Plans</option><option>Clients</option><option>Archive</option></select>
+  </ui-field>
+  <ui-field>
+    <label>What is it for?</label>
+    <textarea class="ui-input" name="why" rows="2"></textarea>
+  </ui-field>
+  <div class="ui-row"><button class="ui-button ui-main">Make the draft</button></div>
+</form>
+<script type="module">
+  import { toast } from "@phantamorphism/palette";
+  document.getElementById("draft-form").onsubmit = (e) => {
+    e.preventDefault();
+    const { name } = e.target.elements;
+    if (name.value === "main") name.closest("ui-field").error = "“main” is the document itself. Choose another name.";
+    else toast(`Made the draft “${name.value}”.`);
+  };
+</script>
