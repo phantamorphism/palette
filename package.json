@@ -1,0 +1,33 @@
+{
+  "name": "@phantamorphism/palette",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A base for user interfaces that every project here can share: tokens, styles for plain HTML, and a few elements. No framework, no dependencies.",
+  "type": "module",
+  "files": ["dist", "types", "src", "looks", "docs"],
+  "exports": {
+    ".": { "types": "./types/index.d.ts", "default": "./dist/palette.js" },
+    "./react": { "types": "./types/react.d.ts" },
+    "./palette.css": "./dist/palette.css",
+    "./looks/*": "./looks/*",
+    "./llms.txt": "./dist/llms.txt"
+  },
+  "sideEffects": ["./dist/palette.js", "**/*.css"],
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start": "node examples/serve.js",
+    "build": "node build.js",
+    "test": "node --test test/tokens.test.js && node --test test/types.test.js test/browser.test.js"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "axe-core": "4.11.0",
+    "esbuild": "0.27.2",
+    "playwright": "1.57.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,18 @@
+<!--
+Chip, dot and face
+Showing something
+Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has a square mark. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
+-->
+<div class="ui-row" id="who">
+  <span class="ui-chip ui-bare">Draft</span>
+  <span class="ui-row"><i class="ui-dot ui-is-ok"></i> Running</span>
+  <span class="ui-row"><i class="ui-dot ui-is-wait"></i> Starting</span>
+  <span class="ui-row"><i class="ui-dot ui-is-bad"></i> Failed</span>
+  <span class="ui-row"><i class="ui-dot"></i> Stopped</span>
+</div>
+<script type="module">
+  import { colorOf, h } from "@phantamorphism/palette";
+  document.getElementById("who").prepend(...[["Ada", "person", "looking"], ["Claude", "agent", "working"], ["Sam", "person", "looking"]].map(([name, kind, doing]) =>
+    h("span", { class: `ui-chip ui-${kind}`, style: { "--who": colorOf(name) } }, name, h("small", {}, doing))),
+    ...["Ada", "Claude", "Sam", "Notes"].map((name, i) => h("ui-avatar", { name, kind: ["person", "agent", "person", "app"][i] })));
+</script>

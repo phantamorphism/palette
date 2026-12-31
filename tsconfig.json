@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "strict": true, "noEmit": true, "target": "esnext", "module": "nodenext", "moduleResolution": "nodenext", "lib": ["esnext", "dom", "dom.iterable"], "jsx": "react-jsx", "types": [], "skipLibCheck": false },
+  "files": ["types/index.d.ts", "types/react.d.ts", "test/types.ts", "test/react.tsx"]
+}

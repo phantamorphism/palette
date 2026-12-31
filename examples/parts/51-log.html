@@ -1,0 +1,15 @@
+<!--
+Log
+A conversation
+For what grows at its end: a conversation, or what a program prints. It follows the end until somebody scrolls up to read, and then a button leads back. Give it a height and a `label`. While an answer comes in word by word, set `aria-busy="true"` on the message, so a screen reader waits for all of it.
+-->
+<ui-log id="lines" label="What Notes prints" class="short ui-mono" style="--ui-gap: 2px"></ui-log>
+<div class="ui-row gap-above"><button class="ui-button" id="print">Print ten lines</button></div>
+<script type="module">
+  import { h } from "@phantamorphism/palette";
+  const log = document.getElementById("lines");
+  let n = 0;
+  const print = (times) => { for (let i = 0; i < times; i++) log.append(h("div", {}, `${String(++n).padStart(3, "0")}  GET /notes/${n * 7 % 40} 200`)); };
+  print(12);
+  document.getElementById("print").onclick = () => print(10);
+</script>

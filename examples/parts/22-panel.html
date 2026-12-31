@@ -1,0 +1,14 @@
+<!--
+Panel
+Finding your way
+A part of the page with a title that opens and closes. In a shell it stands beside the main part. With `float` it lies over the corner of the page. `show()`, `close()` and `toggle()` move the keyboard there and back, and Escape closes it. `flush` gives its content the whole room, for something that scrolls by itself.
+-->
+<button class="ui-button" id="panel-open" aria-pressed="false">Details</button>
+<ui-panel id="float-panel" heading="Details" float>
+  <dl class="ui-facts"><dt>Type</dt><dd>Page</dd><dt>Changed</dt><dd>4 min ago, by Ada</dd><dt>Drafts</dt><dd>2</dd></dl>
+</ui-panel>
+<script type="module">
+  const panel = document.getElementById("float-panel"), button = document.getElementById("panel-open");
+  button.onclick = () => panel.toggle();
+  for (const type of ["ui-open", "ui-close"]) panel.addEventListener(type, () => button.setAttribute("aria-pressed", panel.open));
+</script>

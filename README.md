@@ -1,2 +1,30 @@
-# palette
-A base UI library: web components and design tokens, no framework needed
+# Palette
+
+A base for user interfaces that every project here can share: tokens, styles for plain HTML, and a few elements for what browsers lack. Standard web technology, no framework, no dependencies, and no build to use it.
+
+```html
+<link rel="stylesheet" href="palette.css">
+<script type="module" src="palette.js"></script>
+```
+
+## See it
+
+```sh
+npm start
+```
+
+Open http://localhost:8780. It needs Node 20.19 or later and nothing installed. It is one process, only this computer can reach it, and Ctrl+C ends it. `PORT=8781 npm start` takes another port.
+
+Choose a look at the top: its own, or those of artifacts, Cell and System models. **Workspace** is a whole page made with it, with documents and a chat that is beside the page or floats.
+
+## Read on
+
+| | |
+|---|---|
+| [docs/use.md](docs/use.md) | How to use it, in a page, in a shadow root and with React |
+| [dist/llms.txt](dist/llms.txt) | Everything in one file for an agent: the rules, the tokens and every example |
+| [docs/choices.md](docs/choices.md) | Why it is like this, and what it leaves out |
+| [docs/inventory.md](docs/inventory.md) | What the three projects had before |
+| [AGENTS.md](AGENTS.md) | Changing it |
+
+MIT licence.

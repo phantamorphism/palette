@@ -1,0 +1,26 @@
+<!--
+Dialog
+Doing something
+`ask()` stops everything for an answer. Use it before something that can't be taken back, or for one or two fields. For more than that use a panel, where people can still see what they work on. With `run`, it stays until that is done and shows what went wrong.
+-->
+<div class="ui-row">
+  <button class="ui-button" id="ask-delete">Delete a draft</button>
+  <button class="ui-button" id="ask-name">Name a folder</button>
+</div>
+<script type="module">
+  import { ask, h, toast } from "@phantamorphism/palette";
+
+  document.getElementById("ask-delete").onclick = async () => {
+    if (await ask({ title: "Delete the draft “Shorter intro”?", text: "It goes for everybody who works on it.", yes: "Delete", danger: true })) toast("Deleted.", { action: { label: "Undo", run: () => toast("It's back.") } });
+  };
+
+  document.getElementById("ask-name").onclick = async () => {
+    const name = h("ui-field", {}, h("label", {}, "Name"), h("input", { class: "ui-input", name: "name", required: true, autocomplete: "off" }), h("small", {}, "Try “Plans”, which is there already."));
+    const made = await ask({ title: "New folder", body: name, yes: "Make it", run: async (data) => {
+      await new Promise((done) => setTimeout(done, 500));
+      if (data.get("name") === "Plans") throw new Error("There is a folder “Plans” already.");
+      return data.get("name");
+    } });
+    if (made) toast(`Made the folder “${made}”.`);
+  };
+</script>

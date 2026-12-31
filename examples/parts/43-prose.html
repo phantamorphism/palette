@@ -1,0 +1,12 @@
+<!--
+Prose and code
+Showing something
+`ui-prose` around text that came as paragraphs, lists and code, such as Markdown that you have turned into elements. The library doesn't do that turning. `ui-code` for code by itself, and `ui-key` for a key.
+-->
+<div class="ui-prose">
+  <p>Run the build, then open the page. Press <kbd class="ui-key">Esc</kbd> to leave.</p>
+  <ul><li>One stylesheet, <code>palette.css</code></li><li>One script, <code>palette.js</code></li></ul>
+  <pre><code>import { h, toast } from "@phantamorphism/palette";
+toast("Ready.");</code></pre>
+  <blockquote>Text goes in as text, never as markup.</blockquote>
+</div>

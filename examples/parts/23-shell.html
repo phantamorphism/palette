@@ -1,0 +1,24 @@
+<!--
+Shell
+Finding your way
+The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
+-->
+<div class="frame">
+  <ui-shell fold="strip" id="small-shell">
+    <nav slot="side" aria-label="Apps" class="pad">
+      <ul class="ui-list">
+        <li><a class="ui-item" href="#shell" aria-current="true" title="Notes"><ui-avatar name="Notes" kind="app"></ui-avatar><span class="ui-item-text">Notes</span></a></li>
+        <li><a class="ui-item" href="#shell" title="Chat"><ui-avatar name="Chat" kind="app"></ui-avatar><span class="ui-item-text">Chat</span></a></li>
+        <li><a class="ui-item" href="#shell" title="Photos"><ui-avatar name="Photos" kind="app"></ui-avatar><span class="ui-item-text">Photos</span></a></li>
+      </ul>
+    </nav>
+    <div>
+      <header class="ui-bar">
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" title="Apps"><ui-icon name="side"></ui-icon></button>
+        <h3 class="ui-title">Notes</h3>
+        <button class="ui-button">Restart</button>
+      </header>
+      <div class="ui-empty"><p>The main part has whatever room is left.</p></div>
+    </div>
+  </ui-shell>
+</div>

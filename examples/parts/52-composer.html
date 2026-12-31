@@ -1,0 +1,17 @@
+<!--
+Composer
+A conversation
+Where somebody writes a message. Enter sends, Shift and Enter makes a new line, and on a phone the button sends. `ui-send` carries the text. Set `busy` while an answer comes, and Send turns into Stop, which gives `ui-stop`. `slot="about"` is for what goes along with the words, and `slot="tools"` for buttons.
+-->
+<ui-composer id="write" class="narrow">
+  <span slot="about" class="ui-chip ui-bare">About “Budget for the spring”</span>
+  <textarea aria-label="Message to Claude" placeholder="What should change?"></textarea>
+  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" title="Attach a file"><ui-icon name="attach"></ui-icon></button>
+</ui-composer>
+<p class="ui-soft" id="sent" role="status">Nothing sent yet.</p>
+<script type="module">
+  const write = document.getElementById("write"), sent = document.getElementById("sent");
+  let timer;
+  write.addEventListener("ui-send", (e) => { sent.textContent = `Sent: ${e.detail.text}`; write.busy = true; timer = setTimeout(() => { write.busy = false; }, 3000); });
+  write.addEventListener("ui-stop", () => { clearTimeout(timer); write.busy = false; sent.textContent = "Stopped."; });
+</script>
