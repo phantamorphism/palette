@@ -28,7 +28,7 @@ The frame is grey. Color means that somebody is there: you are blue, Claude is o
 - Menu, dialog, tabs, toast: the raised surface and its shadow, round tabs without a line.
 - Avatar: people are round, an agent is square with a text cursor in it.
 - Composer: the same piece is a small bar under the document and the field in the chat.
-- Buttons and icon buttons: no edges until the pointer is there, 28px (44px on a phone).
+- Buttons and icon buttons: no edges until the pointer is there, 28px (40px on a phone).
 
 **Pieces that are new**
 
