@@ -1,0 +1,20 @@
+/* Atlas: a plate from an atlas. A deep sea beside the page, labels the color of land, engraved letters and a double line around things.
+   For reading: documents, systems and long answers. After palette.css. Its letters are Piazzolla: fonts/piazzolla.woff2, 34 KB. */
+@font-face { font-family: Piazzolla; src: url(fonts/piazzolla.woff2) format("woff2"); font-weight: 400 700; font-display: swap }
+:root, [data-theme] {
+  --ui-page: light-dark(#fbfdfa, #0f2029); --ui-surface: light-dark(#e9f1ee, #0a181f); --ui-field: light-dark(#ffffff, #17303b);
+  --ui-text: light-dark(#14303b, #e9f1ea); --ui-soft: light-dark(#4d666e, #a0b9bd); --ui-line: light-dark(#b9cbc8, #35525d); --ui-edge: light-dark(#6d868c, #6f8f98);
+  --ui-accent: light-dark(#0c5f78, #8fd3e3); --ui-on-accent: light-dark(#ffffff, #06222c); --ui-focus: light-dark(#2b59d9, #b3ccff);
+  --ui-ok: light-dark(#2c6a2f, #8fce86); --ui-wait: light-dark(#865300, #ecc069); --ui-bad: light-dark(#a92b20, #ff9f92);
+  --ui-who-1: light-dark(#a32a52, #f29ab4); --ui-who-2: light-dark(#275fa0, #8dbcec); --ui-who-3: light-dark(#9b410f, #f0a27a); --ui-who-4: light-dark(#5d489f, #bcaeea);
+  --ui-who-5: light-dark(#0f6470, #7bcbd3); --ui-who-6: light-dark(#7a5600, #e3c25f); --ui-who-7: light-dark(#7d3b80, #dba5dc); --ui-who-8: light-dark(#35653a, #98cb97);
+  --ui-picked: light-dark(#f4e4b0, #f0d998); --ui-on-picked: light-dark(#14303b, #14303b); --ui-soft-picked: light-dark(#575431, #575431);
+  --ui-mine: light-dark(#f4e4b0, #27444f); --ui-on-mine: light-dark(#14303b, #f4ecd0);
+  --ui-side-scheme: dark;
+  --ui-side-ground: #0e3d4d; --ui-side-field: #1a5262; --ui-side-soft: #b3d0d5;
+  --ui-side-line: #2f6878; --ui-side-edge: #8fb4bc; --ui-side-hover: #1a5262;
+  --ui-font: Piazzolla, Georgia, serif; --ui-size-text: 15.5px; --ui-size-small: 13.5px; --ui-size-title: 18px; --ui-size-head: 36px; --ui-leading: 1.5;
+  --ui-weight-control: 600; --ui-weight-strong: 700; --ui-weight-head: 500; --ui-track-head: -.022em;
+  --ui-size-control: 36px; --ui-frame: 3px double; --ui-icon-line: 1.4;
+  --ui-round-small: 3px; --ui-round: 5px; --ui-round-card: 6px; --ui-round-agent: 14%; --ui-face: 22%;
+}

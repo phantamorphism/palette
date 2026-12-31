@@ -7,7 +7,7 @@ To use the library, read `dist/llms.txt`. This page is for changing it.
 | `src/tokens.css` | The tokens, each with a comment that says what it is for |
 | `src/ui.css` | The looks. No color, size or font that isn't a token |
 | `src/*.js` | One file for each element, `base.js` for what they share, `index.js` for the order |
-| `looks/` | Tokens for a project's own look |
+| `looks/` | Tokens for a brand or a project's own look, and the fonts that brands bring |
 | `examples/parts/` | One file for each piece: a comment with title, group and when to use it, then the example |
 | `types/` | Written by hand |
 | `build.js` | Puts `dist/` together |

@@ -1,7 +1,7 @@
 // Only for the examples: which look, light or dark, and where in the page you are.
 import { h } from "@phantamorphism/palette";
 
-const LOOKS = { "": "Its own look", artifacts: "As artifacts", cell: "As Cell", "system-models": "As System models" };
+const LOOKS = { "": "Its own look", signal: "Signal", gouache: "Gouache", atlas: "Atlas", artifacts: "As artifacts", cell: "As Cell", "system-models": "As System models" };
 const get = (k) => { try { return localStorage.getItem(`examples:${k}`) ?? ""; } catch { return ""; } }, keep = (k, v) => { try { localStorage.setItem(`examples:${k}`, v); } catch { /* only for this page then */ } };
 
 const link = document.getElementById("look"), pick = document.getElementById("looks"), button = document.getElementById("theme");

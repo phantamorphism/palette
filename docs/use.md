@@ -29,11 +29,18 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 
 ## A look of your own
 
-Set some tokens after `palette.css`. `looks/` has one file for each of artifacts, Cell and System models.
+Set some tokens after `palette.css`. `looks/` has three brands to choose from, `signal.css`, `gouache.css` and `atlas.css`, and one file for each of artifacts, Cell and System models. A brand brings its letters: keep `looks/fonts/` next to it.
+
+```html
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="looks/gouache.css">
+```
 
 ```css
 :root { --ui-accent: light-dark(#7a2e8e, #e3a8f0); --ui-round: 3px; }
 ```
+
+A side can have a ground of its own: the `--ui-side-` tokens hold in the side of a `ui-shell`, and in any part with the class `ui-side`. In there `--ui-text`, `--ui-field` and the others mean the side's, so what you put in needs nothing of its own. Tokens that are worked out from others, the side's among them, are set again wherever `data-theme` is. So a look that sets those starts with `:root, [data-theme]`.
 
 Light or dark follows the system. `data-theme="light"` or `"dark"` on `<html>`, or on a part of the page, says otherwise. Check that text can still be read on your colors.
 

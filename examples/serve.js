@@ -5,7 +5,7 @@ import path from "node:path";
 import { build } from "../build.js";
 
 const port = Number(process.env.PORT ?? 8780), root = path.join(import.meta.dirname, "..");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2" };
 build();
 
 const server = http.createServer((request, response) => {

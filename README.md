@@ -15,7 +15,7 @@ npm start
 
 Open http://localhost:8780. It needs Node 20.19 or later and nothing installed. It is one process, only this computer can reach it, and Ctrl+C ends it. `PORT=8781 npm start` takes another port.
 
-Choose a look at the top: its own, or those of artifacts, Cell and System models. **Workspace** is a whole page made with it, with documents and a chat that is beside the page or floats.
+Choose a look at the top: its own, one of three brands, or those of artifacts, Cell and System models. **Brands** is one page in each brand, with a switch. **Workspace** is a whole page made with it, with documents and a chat that is beside the page or floats.
 
 ## Read on
 
@@ -27,4 +27,4 @@ Choose a look at the top: its own, or those of artifacts, Cell and System models
 | [docs/inventory.md](docs/inventory.md) | What the three projects had before |
 | [AGENTS.md](AGENTS.md) | Changing it |
 
-MIT licence.
+MIT licence. The fonts in `looks/fonts/` have the [SIL Open Font License](looks/fonts/OFL.txt).

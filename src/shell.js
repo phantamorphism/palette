@@ -1,5 +1,5 @@
 // The frame of an app: a side that folds away, the main part, and room for a panel. On a narrow screen the side and the panel lie over the main part.
-import { Base, catchUp, define, flag, h, reflect, say, styled, words } from "./base.js";
+import { Base, catchUp, define, flag, h, reflect, say, styled, useStyles, words } from "./base.js";
 
 class Shell extends Base {
   static observedAttributes = ["folded", "fold"];
@@ -7,15 +7,16 @@ class Shell extends Base {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
+    useStyles(root);
     styled(root, `*{box-sizing:border-box}:host{display:block;height:100%;min-height:0;color:var(--ui-text)}:host([hidden]){display:none}
 #all{position:relative;display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr) auto;height:100%;overflow:hidden}
-#side{grid-area:1/1;width:var(--ui-side,264px);min-height:0;overflow:auto;background:var(--ui-surface);border-inline-end:1px solid var(--ui-line)}#main,#panel{min-width:0;min-height:0}#panel{grid-area:1/3;pointer-events:none}::slotted([slot=panel]){pointer-events:auto}#main{grid-area:1/2;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}::slotted(*){box-sizing:border-box}::slotted([slot=side]){min-height:100%}
+#side{grid-area:1/1;width:var(--ui-side,264px);min-height:0;overflow:auto;border-inline-end:var(--ui-line-width) solid var(--ui-line)}#main,#panel{min-width:0;min-height:0}#panel{grid-area:1/3;pointer-events:none}::slotted([slot=panel]){pointer-events:auto}#main{grid-area:1/2;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}::slotted(*){box-sizing:border-box}::slotted([slot=side]){min-height:100%}
 #shade{display:none;position:absolute;inset:0;z-index:3;background:var(--ui-shade)}
 :host([data-side=none]) #side{display:none}:host([data-side=strip]) #side{grid-area:1/1;width:64px;scrollbar-width:none}
 .over #panel{grid-area:auto;position:absolute;z-index:2;inset-block:0;inset-inline-end:0;max-width:100%}.over ::slotted([slot=panel]){box-shadow:var(--ui-shadow)}
 .narrow #side{grid-area:auto;position:absolute;z-index:4;inset-block:0;inset-inline-start:0;width:min(var(--ui-side,264px) + 20px,86%);box-shadow:var(--ui-shadow)}.narrow.drawer #shade{display:block}.narrow #panel{inset-inline:0}.narrow ::slotted([slot=panel]){--ui-panel:100%}`);
     this.#slots = { side: h("slot", { name: "side" }), panel: h("slot", { name: "panel" }) };
-    this.#side = h("div", { id: "side", part: "side" }, this.#slots.side);
+    this.#side = h("div", { id: "side", class: "ui-side", part: "side" }, this.#slots.side);
     this.#main = h("div", { id: "main" }, h("slot"));
     this.#panel = h("div", { id: "panel" }, this.#slots.panel);
     root.append(h("div", { id: "all" }, this.#side, this.#main, this.#panel, h("div", { id: "shade", onclick: () => this.#shut() })));

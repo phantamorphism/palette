@@ -12,6 +12,24 @@ The aim: one base UI library for all the projects, on standard web technology, l
 - **The prefix is `ui-`**, and not the library's name, because it is what people and agents have to type and read all day.
 - **Examples are the documentation.** `examples/parts/` is what the page shows, what the tests try and what `dist/llms.txt` tells an agent, so they can't disagree.
 
+## The brands
+
+Palette without a look is quiet on purpose, and says nothing about who made it. `looks/` has three brands to choose from. They are the same elements and the same classes, and only tokens differ. `examples/brands.html` shows one page in each.
+
+| | Signal | Gouache | Atlas |
+|---|---|---|---|
+| Comes from | road signs | a box of paint | a plate from an atlas |
+| For | tools that people work in all day | the chat, people and agents together | documents, systems, long answers |
+| Color | black on yellow | pink, green, aubergine | a deep sea and the color of land |
+| Letters | Overpass, after American road signs | Parkinsans, round and heavy | Piazzolla, a serif, also on buttons |
+| Shape | square, lines of 2px | round, 14 to 22px | nearly square, a double line around cards |
+| Faces | solid | solid | tinted, like print |
+
+- **A person is round and an agent is square**, in every brand. That was there already, too small to notice, and it is the one thing that is Palette's own. The mark on the examples is made of the two.
+- **The side carries the color**, because every project has one. So it has tokens of its own, and what stands in it takes them over.
+- **The letters come along**, 30 to 33 KB for a brand, because the system's letters look like the system. Nobody loads them who doesn't use that brand. They hold Latin letters for western Europe: others fall back on the system's.
+- **What tokens can't do:** another layout, another set of icons, or drawings. Checkboxes and radio buttons stay the browser's own, in the brand's color.
+
 ## The first set, and why each is in it
 
 | Piece | Why |

@@ -35,6 +35,7 @@
 
   /* Letters */
   --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif; /* Everything that isn't code */
+  --ui-font-head: var(--ui-font); /* Titles */
   --ui-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; /* Code, paths and logs */
   --ui-size-small: 12.5px; /* Hints, times and counts */
   --ui-size-text: 14px; /* Text and controls */
@@ -43,6 +44,8 @@
   --ui-leading: 1.45; /* Height of a line of text */
   --ui-weight-control: 550; /* Text on a button */
   --ui-weight-strong: 620; /* Names and titles */
+  --ui-weight-head: var(--ui-weight-strong); /* The title of a page */
+  --ui-track-head: -.015em; /* Room between the letters of the title of a page */
 
   /* Sizes */
   --ui-size-control: 34px; /* Height of a button or a field with a mouse */
@@ -58,9 +61,17 @@
   --ui-panel: 360px; /* Width of a panel */
 
   /* Shape and movement */
+  --ui-line-width: 1px; /* A line, and the edge of a button or a field */
+  --ui-frame: var(--ui-line-width) solid; /* The edge of a card, a menu or a dialog: how wide, and which kind */
+  --ui-icon-line: 1.7; /* The pen that icons are drawn with, on 24 by 24 */
   --ui-round-small: 5px; /* Corners of a mark or a row in a menu */
   --ui-round: 7px; /* Corners of a button, a field or a row */
   --ui-round-card: 11px; /* Corners of a card, a menu, a dialog or a message */
+  --ui-round-person: 50%; /* The face of a person */
+  --ui-round-agent: 24%; /* The face of an agent or an app */
+  --ui-face: 17%; /* How much of its color is behind the letter of a face. With 100%, */
+  --ui-face-letter: 100%; /* how much is in the letter: 0% there, which leaves the color of the page */
+  --ui-chip: 14%; /* How much of its color is in a chip */
   --ui-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 32px rgb(0 0 0 / .18); /* Under what floats over the page */
   --ui-time: .14s; /* How long a change of color or place takes. 0s for people who ask for less movement */
 }
@@ -76,4 +87,24 @@
   --ui-button-edge: var(--ui-line); /* The edge of a button */
   --ui-hover: color-mix(in srgb, var(--ui-text) 6%, transparent); /* Over what is there, under the mouse */
   --ui-picked: color-mix(in srgb, var(--ui-text) 10%, transparent); /* Over what is there, when it is the one */
+  --ui-on-picked: var(--ui-text); /* Text on that */
+  --ui-soft-picked: var(--ui-soft); /* Text that matters less on that */
+  --ui-mine: color-mix(in srgb, var(--ui-text) 6%, var(--ui-surface)); /* A message of yours */
+  --ui-on-mine: var(--ui-text); /* Text on that */
+  --ui-card: var(--ui-field); /* A card */
+  --ui-code: var(--ui-surface); /* Code */
+  --ui-side-scheme: initial; /* dark, for a side that is dark in the light theme too. Every token then has its dark value in there */
+  --ui-side-ground: var(--ui-surface); /* The side of a shell, or what has ui-side. The ones below hold in there */
+  --ui-side-field: var(--ui-field); /* Inside a field or a button there */
+  --ui-side-text: var(--ui-text); /* Text there */
+  --ui-side-soft: var(--ui-soft); /* Text that matters less there */
+  --ui-side-line: var(--ui-line); /* A line there, and between the side and the page */
+  --ui-side-edge: var(--ui-edge); /* The edge of a field there */
+  --ui-side-accent: var(--ui-accent); /* The one strong button there */
+  --ui-side-on-accent: var(--ui-on-accent); /* Text on that */
+  --ui-side-focus: var(--ui-focus); /* The ring there */
+  --ui-side-hover: var(--ui-hover); /* Under the mouse there */
+  --ui-side-picked: var(--ui-picked); /* The one that is open there */
+  --ui-side-on-picked: var(--ui-on-picked); /* Text on that */
+  --ui-side-soft-picked: var(--ui-soft-picked); /* Text that matters less on that */
 }

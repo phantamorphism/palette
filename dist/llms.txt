@@ -31,11 +31,18 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 
 ## A look of your own
 
-Set some tokens after `palette.css`. `looks/` has one file for each of artifacts, Cell and System models.
+Set some tokens after `palette.css`. `looks/` has three brands to choose from, `signal.css`, `gouache.css` and `atlas.css`, and one file for each of artifacts, Cell and System models. A brand brings its letters: keep `looks/fonts/` next to it.
+
+```html
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="looks/gouache.css">
+```
 
 ```css
 :root { --ui-accent: light-dark(#7a2e8e, #e3a8f0); --ui-round: 3px; }
 ```
+
+A side can have a ground of its own: the `--ui-side-` tokens hold in the side of a `ui-shell`, and in any part with the class `ui-side`. In there `--ui-text`, `--ui-field` and the others mean the side's, so what you put in needs nothing of its own. Tokens that are worked out from others, the side's among them, are set again wherever `data-theme` is. So a look that sets those starts with `:root, [data-theme]`.
 
 Light or dark follows the system. `data-theme="light"` or `"dark"` on `<html>`, or on a part of the page, says otherwise. Check that text can still be read on your colors.
 
@@ -77,6 +84,7 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-who-7`: one of eight, picked by colorOf(name)
 - `--ui-who-8`: one of eight, picked by colorOf(name)
 - `--ui-font`: Everything that isn't code
+- `--ui-font-head`: Titles
 - `--ui-mono`: Code, paths and logs
 - `--ui-size-small`: Hints, times and counts
 - `--ui-size-text`: Text and controls
@@ -85,6 +93,8 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-leading`: Height of a line of text
 - `--ui-weight-control`: Text on a button
 - `--ui-weight-strong`: Names and titles
+- `--ui-weight-head`: The title of a page
+- `--ui-track-head`: Room between the letters of the title of a page
 - `--ui-size-control`: Height of a button or a field with a mouse
 - `--ui-size-touch`: The same with a finger
 - `--ui-size-icon`: An icon
@@ -96,15 +106,43 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-space-6`: one of eight, picked by colorOf(name)
 - `--ui-side`: Width of the side of a shell
 - `--ui-panel`: Width of a panel
+- `--ui-line-width`: A line, and the edge of a button or a field
+- `--ui-frame`: The edge of a card, a menu or a dialog: how wide, and which kind
+- `--ui-icon-line`: The pen that icons are drawn with, on 24 by 24
 - `--ui-round-small`: Corners of a mark or a row in a menu
 - `--ui-round`: Corners of a button, a field or a row
 - `--ui-round-card`: Corners of a card, a menu, a dialog or a message
+- `--ui-round-person`: The face of a person
+- `--ui-round-agent`: The face of an agent or an app
+- `--ui-face`: How much of its color is behind the letter of a face. With 100%,
+- `--ui-face-letter`: how much is in the letter: 0% there, which leaves the color of the page
+- `--ui-chip`: How much of its color is in a chip
 - `--ui-shadow`: Under what floats over the page
 - `--ui-time`: How long a change of color or place takes. 0s for people who ask for less movement
 - `--ui-button`: Inside a button
 - `--ui-button-edge`: The edge of a button
 - `--ui-hover`: Over what is there, under the mouse
 - `--ui-picked`: Over what is there, when it is the one
+- `--ui-on-picked`: Text on that
+- `--ui-soft-picked`: Text that matters less on that
+- `--ui-mine`: A message of yours
+- `--ui-on-mine`: Text on that
+- `--ui-card`: A card
+- `--ui-code`: Code
+- `--ui-side-scheme`: dark, for a side that is dark in the light theme too. Every token then has its dark value in there
+- `--ui-side-ground`: The side of a shell, or what has ui-side. The ones below hold in there
+- `--ui-side-field`: Inside a field or a button there
+- `--ui-side-text`: Text there
+- `--ui-side-soft`: Text that matters less there
+- `--ui-side-line`: A line there, and between the side and the page
+- `--ui-side-edge`: The edge of a field there
+- `--ui-side-accent`: The one strong button there
+- `--ui-side-on-accent`: Text on that
+- `--ui-side-focus`: The ring there
+- `--ui-side-hover`: Under the mouse there
+- `--ui-side-picked`: The one that is open there
+- `--ui-side-on-picked`: Text on that
+- `--ui-side-soft-picked`: Text that matters less on that
 
 ## Button
 

@@ -9,11 +9,11 @@ class Panel extends Base {
     super();
     const root = this.attachShadow({ mode: "open" });
     useStyles(root);
-    styled(root, `*{box-sizing:border-box}:host{display:none;flex-direction:column;width:var(--ui-panel,360px);max-width:100%;height:100%;min-height:0;background:var(--ui-page);color:var(--ui-text);font:var(--ui-size-text)/var(--ui-leading) var(--ui-font);border-inline-start:1px solid var(--ui-line)}
+    styled(root, `*{box-sizing:border-box}:host{display:none;flex-direction:column;width:var(--ui-panel,360px);max-width:100%;height:100%;min-height:0;background:var(--ui-page);color:var(--ui-text);font:var(--ui-size-text)/var(--ui-leading) var(--ui-font);border-inline-start:var(--ui-line-width) solid var(--ui-line)}
 :host([open]){display:flex}:host([hidden]){display:none}
-:host([float]){position:fixed;z-index:20;inset:auto 18px 18px auto;width:min(var(--ui-panel,360px) + 20px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));border:1px solid var(--ui-line);border-radius:var(--ui-round-card);box-shadow:var(--ui-shadow);overflow:hidden}
+:host([float]){position:fixed;z-index:20;inset:auto 18px 18px auto;width:min(var(--ui-panel,360px) + 20px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));border:var(--ui-frame) var(--ui-line);border-radius:var(--ui-round-card);box-shadow:var(--ui-shadow);overflow:hidden}
 :host([float]:dir(rtl)){inset:auto auto 18px 18px}@media(max-width:560px){:host([float]){inset:0;width:100vw;max-width:none;height:100dvh;border:0;border-radius:0}}
-#head{display:flex;align-items:center;gap:4px;flex:none;min-height:calc(var(--ui-size-control) + 18px);padding:8px 8px 8px 16px}#head:dir(rtl){padding:8px 16px 8px 8px}h2{flex:1;min-width:0;margin:0;font-size:var(--ui-size-title);font-weight:var(--ui-weight-strong);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#head{display:flex;align-items:center;gap:4px;flex:none;min-height:calc(var(--ui-size-control) + 18px);padding:8px 8px 8px 16px}#head:dir(rtl){padding:8px 16px 8px 8px}h2{flex:1;min-width:0;margin:0;font-family:var(--ui-font-head);font-size:var(--ui-size-title);font-weight:var(--ui-weight-strong);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #body{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}:host([flush]) #body{display:flex;flex-direction:column;overflow:hidden;padding:0}:host([flush]) ::slotted(:not([slot])){flex:1;min-height:0}
 #foot{flex:none}::slotted([slot=footer]){margin:0 12px 12px}`);
     this.#title = h("h2");

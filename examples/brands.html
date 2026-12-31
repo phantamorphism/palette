@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette, brands to choose from</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" data-look="signal" media="not all" href="../../looks/signal.css">
+<link rel="stylesheet" data-look="gouache" media="not all" href="../../looks/gouache.css">
+<link rel="stylesheet" data-look="atlas" media="not all" href="../../looks/atlas.css">
+<link rel="stylesheet" href="page.css">
+<script type="importmap">{ "imports": { "@phantamorphism/palette": "../palette.js" } }</script>
+<script type="module" src="brands.js"></script>
+</head>
+<body class="ui">
+<header class="ui-bar choose">
+  <span class="mark" aria-hidden="true"></span>
+  <h1 class="ui-title">Palette</h1>
+  <fieldset class="ui-segmented" id="brand" aria-label="Brand">
+    <label><input type="radio" name="brand" value="signal">Signal</label>
+    <label><input type="radio" name="brand" value="gouache">Gouache</label>
+    <label><input type="radio" name="brand" value="atlas">Atlas</label>
+    <label><input type="radio" name="brand" value="">Today</label>
+  </fieldset>
+  <button class="ui-button ui-plain ui-only" id="theme" aria-label="Light or dark" title="Light or dark"><ui-icon name="moon"></ui-icon></button>
+</header>
+<main class="brands">
+  <section class="hero">
+    <h2 class="ui-head" id="name"></h2>
+    <p id="about"></p>
+  </section>
+  <ul class="paints" aria-hidden="true" id="paints"></ul>
+
+  <section class="app" aria-label="An app made with it">
+    <nav class="ui-side pad" aria-label="Documents">
+      <div class="sidehead"><h3 class="ui-title ui-grow">Documents</h3><button class="ui-button ui-plain ui-only" aria-label="New document"><ui-icon name="plus"></ui-icon></button></div>
+      <div class="find"><input type="search" class="ui-input" placeholder="Search" aria-label="Search documents"></div>
+      <ul class="ui-list" id="docs">
+        <li><a class="ui-item" href="#launch" aria-current="true"><ui-avatar name="Ada"></ui-avatar><span class="ui-item-text">Launch plan<small>Ada, 4 min ago</small></span></a></li>
+        <li><a class="ui-item" href="#budget"><ui-avatar name="Sam"></ui-avatar><span class="ui-item-text">Budget for the spring<small>Sam, 2 h ago</small></span></a></li>
+        <li><a class="ui-item" href="#notes"><ui-avatar name="Claude" kind="agent"></ui-avatar><span class="ui-item-text">Notes from the test<small>Claude for Ada, 3 May</small></span></a></li>
+      </ul>
+    </nav>
+    <article class="page">
+      <header class="ui-bar"><span class="ui-row ui-grow"><span class="ui-chip ui-person" style="--who: var(--ui-who-8)">Ada<small>looking</small></span><span class="ui-chip ui-agent" style="--who: var(--ui-who-6)">Claude<small>working</small></span></span><button class="ui-button ui-main">Share</button></header>
+      <div class="text">
+        <h3 class="ui-head">Launch plan</h3>
+        <div class="ui-prose">
+          <p>We open on 12 May with the three shops that tested it. Sam looks after the shops, Ada has the page and the mail, and <a href="#who">Claude keeps this plan up to date</a>.</p>
+          <h4>Before we open</h4>
+          <ul><li>Every shop has its own page</li><li>The mail goes out from <code>launch@</code></li></ul>
+          <blockquote>Eleven people tried it. Nine came back the next day.</blockquote>
+        </div>
+      </div>
+    </article>
+    <section class="talk" aria-label="Chat">
+      <div class="ui-stack">
+        <article class="ui-message ui-mine" aria-label="You"><p>Move the opening to 19 May.</p></article>
+        <article class="ui-message">
+          <header><ui-avatar name="Claude" kind="agent"></ui-avatar>Claude<small>14:32</small></header>
+          <div class="ui-prose"><p>Done, in the plan and in the mail. Two shops still say 12 May. Should I write to them?</p></div>
+          <div class="ui-row"><button class="ui-button">Write to them</button><button class="ui-button">Leave it</button></div>
+        </article>
+        <p class="ui-working">Reading the budget</p>
+      </div>
+      <ui-composer><textarea aria-label="Message to Claude" placeholder="What should change?"></textarea></ui-composer>
+    </section>
+  </section>
+
+  <section class="pieces" aria-label="Pieces">
+    <div class="ui-stack">
+      <div class="ui-row"><button class="ui-button ui-main">Merge</button><button class="ui-button"><ui-icon name="history"></ui-icon>History</button><button class="ui-button" aria-pressed="true">Changes</button><button class="ui-button ui-plain">Discard</button></div>
+      <div class="ui-row"><button class="ui-button" id="menu">Document<ui-icon name="down"></ui-icon></button><ui-menu for="menu"><button><ui-icon name="edit"></ui-icon>Rename</button><button><ui-icon name="folder"></ui-icon>Move to a folder</button><hr><button class="ui-danger"><ui-icon name="trash"></ui-icon>Delete</button></ui-menu><button class="ui-button" id="ask">Ask first</button><button class="ui-button" id="say">Say something</button></div>
+      <ui-field><label>Name of the draft</label><input class="ui-input" placeholder="shorter-intro" autocomplete="off"><small>In lower case, with hyphens.</small></ui-field>
+      <ui-field><label>Folder</label><select class="ui-input"><option>Plans</option><option>Clients</option></select></ui-field>
+      <label class="ui-check"><input type="checkbox" checked><span>Save what apps print<small>One file for each app</small></span></label>
+      <fieldset class="ui-segmented fit" aria-label="Show"><label><input type="radio" name="kind" checked>All</label><label><input type="radio" name="kind">Apps</label><label><input type="radio" name="kind">Extensions</label></fieldset>
+    </div>
+    <div class="ui-stack">
+      <article class="ui-card">
+        <div class="ui-row"><ui-avatar name="Photos" kind="app" style="--ui-avatar: 44px"></ui-avatar><div><button class="ui-cover ui-title">Photos</button><small class="ui-soft">App</small></div></div>
+        <p>Albums that you can share with a link.</p>
+        <div class="ui-row"><span class="ui-grow ui-soft">12 MB</span><button class="ui-button ui-main" aria-label="Install Photos">Install</button></div>
+      </article>
+      <ui-tabs selected="workers"><div role="tablist" aria-label="Settings"><button value="workers">Workers</button><button value="windows">Windows</button><button value="logs">Logs</button></div><div data-tab="workers">
+        <table class="ui-table"><tr><th>Class</th><th class="ui-number">Objects</th><th class="ui-number">Size</th></tr><tr><td><code class="ui-mono">Notebook</code></td><td class="ui-number">128</td><td class="ui-number">3.4 MB</td></tr><tr><td><code class="ui-mono">Index</code></td><td class="ui-number">1</td><td class="ui-number">72 KB</td></tr></table>
+      </div><div data-tab="windows">One window opens with the app.</div><div data-tab="logs">Nothing has been printed yet.</div></ui-tabs>
+    </div>
+    <div class="ui-stack">
+      <div class="ui-notice"><ui-icon name="info"></ui-icon><span class="ui-grow">This is a draft until you merge it.</span></div>
+      <div class="ui-notice ui-is-ok"><ui-icon name="check"></ui-icon><span class="ui-grow">Merged into the main document.</span></div>
+      <div class="ui-notice ui-is-wait"><ui-icon name="refresh"></ui-icon><span class="ui-grow">Not connected. Trying again.</span></div>
+      <div class="ui-notice ui-is-bad"><ui-icon name="warn"></ui-icon><span class="ui-grow">Port 4500 is taken by another app.</span></div>
+      <div class="ui-row" id="faces"></div>
+      <div class="ui-row states"><span class="ui-row"><i class="ui-dot ui-is-ok"></i>Running</span><span class="ui-row"><i class="ui-dot ui-is-wait"></i>Starting</span><span class="ui-row"><i class="ui-dot ui-is-bad"></i>Failed</span></div>
+      <pre class="ui-code" tabindex="0">import { toast } from "./palette.js";
+toast("Ready.");</pre>
+    </div>
+  </section>
+</main>
+</body>
+</html>

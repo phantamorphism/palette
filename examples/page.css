@@ -12,7 +12,22 @@ body.whole { height: 100dvh; overflow: hidden }
 .frame { height: 260px; border: 1px solid var(--ui-line); border-radius: var(--ui-round-card); overflow: hidden; background: var(--ui-page) }
 .swatch { display: block; width: 30px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none } .icons li { display: grid; justify-items: center; gap: 5px } .icons small { color: var(--ui-soft); font-size: var(--ui-size-small) }
-@media (max-width: 560px) { .scroll { padding-inline: var(--ui-space-4) } #talk { width: var(--ui-size-control); padding: 0; font-size: 0 } .doc { padding-inline: 0 !important } }
+@media (max-width: 560px) { .scroll { padding-inline: var(--ui-space-4) } #talk { width: var(--ui-size-control); padding: 0; gap: 0; font-size: 0 } #looks { max-width: 128px } .ui-bar > a.ui-button, #shell #looks, #shell #theme { display: none } .doc { padding-inline: 0 !important } }
 .doc { max-width: 680px; margin: 0 auto; padding: var(--ui-space-6) var(--ui-space-5) }
 .doc .ui-head { margin-bottom: var(--ui-space-3) }
 .sidehead { display: flex; align-items: center; gap: var(--ui-space-2); padding: 2px 2px 8px 9px } .find { padding: 0 2px 8px }
+.code summary::marker { content: none } .code summary::-webkit-details-marker { display: none } .code summary::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 8px 2px 2px; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg) } .code[open] summary::before { transform: rotate(135deg) translate(-2px, 2px) }
+.ui-table code { white-space: nowrap }
+/* The mark: a person is round and an agent is square, here as in every face. */
+.mark { flex: none; display: flex; height: 22px } .mark::before, .mark::after { content: ""; width: 22px; background: var(--ui-accent); border-radius: 50% } .mark::after { margin-inline-start: -5px; background: var(--ui-mine); border-radius: var(--ui-round-agent); outline: 2px solid var(--ui-page) }
+/* The brands, one page in each. */
+.choose { position: sticky; top: 0; z-index: 5; background: var(--ui-page); flex-wrap: wrap }
+.brands { max-width: 1320px; margin: 0 auto; padding: 0 var(--ui-space-5) 80px }
+.hero { display: grid; gap: var(--ui-space-3); padding: 48px 0 28px } .hero .ui-head { font-size: clamp(56px, 10vw, 120px); line-height: .95 } .hero p { margin: 0; max-width: 58ch; font-size: 1.2em }
+.paints { display: flex; height: 40px; margin: 0 0 var(--ui-space-5); padding: 0; list-style: none; border-radius: var(--ui-round); overflow: hidden } .paints li { flex: 1 } .paints li:nth-child(-n+3) { flex: 4 }
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr) 340px; min-height: 560px; border: var(--ui-frame) var(--ui-line); border-radius: var(--ui-round-card); overflow: hidden } .app > * { min-width: 0 }
+.app .ui-side { border-inline-end: var(--ui-line-width) solid var(--ui-line) } .app .talk { border-inline-start: var(--ui-line-width) solid var(--ui-line) } .app .page .text { max-width: 640px; padding: var(--ui-space-6) } .app .page .ui-head { margin-bottom: var(--ui-space-3) }
+.app .talk { display: flex; flex-direction: column; justify-content: space-between; gap: var(--ui-space-5); padding: var(--ui-space-4) var(--ui-space-3) var(--ui-space-3) } .app .talk .ui-avatar { --ui-avatar: 24px }
+.pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--ui-space-6); margin-top: 48px } .pieces .ui-stack { gap: var(--ui-space-4) } .fit { justify-self: start } .states { gap: var(--ui-space-4) }
+@media (max-width: 1080px) { .app { grid-template-columns: 240px minmax(0, 1fr) } .app .talk { grid-column: 1 / -1; border-inline: 0; border-top: var(--ui-line-width) solid var(--ui-line) } }
+@media (max-width: 640px) { .brands { padding-inline: var(--ui-space-4) } .choose { padding-inline: var(--ui-space-3) } .choose .ui-segmented { order: 1; flex: 1 0 100% } .choose .ui-segmented label { flex: 1; padding: 0 6px } .hero { padding: 28px 0 20px } .app { grid-template-columns: minmax(0, 1fr) } .app .ui-side { border: 0 } .app .page .text { padding: var(--ui-space-4) } }

@@ -1,0 +1,24 @@
+/* Gouache: a box of paint. Flat pink, green and aubergine in soft, round shapes, and everybody in a full color of their own.
+   For the chat, and wherever people and agents work together. After palette.css. Its letters are Parkinsans: fonts/parkinsans.woff2, 27 KB. */
+@font-face { font-family: Parkinsans; src: url(fonts/parkinsans.woff2) format("woff2"); font-weight: 400 800; font-display: swap }
+:root, [data-theme] {
+  --ui-page: light-dark(#fff8f6, #29111f); --ui-surface: light-dark(#ffe6df, #1f0b17); --ui-field: light-dark(#ffffff, #3a1c2e);
+  --ui-text: light-dark(#38112b, #ffece6); --ui-soft: light-dark(#7a4761, #d9a9b9); --ui-line: light-dark(#f6cfc6, #56304a); --ui-edge: light-dark(#a8667f, #a4708b);
+  --ui-accent: light-dark(#0a6a4d, #7fe0b0); --ui-on-accent: light-dark(#ffffff, #06281c); --ui-focus: light-dark(#2f55e0, #9db4ff);
+  --ui-ok: light-dark(#0a6a4d, #7fe0b0); --ui-wait: light-dark(#8f4f00, #ffc069); --ui-bad: light-dark(#b3202c, #ff9a96);
+  --ui-who-1: light-dark(#b81d5f, #ff93bd); --ui-who-2: light-dark(#2a57c7, #92b7ff); --ui-who-3: light-dark(#b23c0c, #ffa27a); --ui-who-4: light-dark(#6a3bb8, #c4a9ff);
+  --ui-who-5: light-dark(#04677a, #6fd4e6); --ui-who-6: light-dark(#965a00, #ffc861); --ui-who-7: light-dark(#8a2a86, #eda1ea); --ui-who-8: light-dark(#17664a, #83dcb2);
+  --ui-hover: color-mix(in srgb, var(--ui-text) 7%, transparent);
+  --ui-picked: light-dark(#ffd0c6, #6a3554); --ui-on-picked: light-dark(#38112b, #ffece6); --ui-soft-picked: light-dark(#6a3350, #edc3ce);
+  --ui-mine: light-dark(#4f1c3d, #ffb3a5); --ui-on-mine: light-dark(#ffe9e3, #38112b);
+  --ui-card: light-dark(#ffeec4, #4a2438);
+  --ui-side-ground: light-dark(#ffb5a7, #4d1d3b); --ui-side-field: light-dark(#fff8f6, #331226); --ui-side-soft: light-dark(#6a2a46, #e6b9c6);
+  --ui-side-line: light-dark(#f59c8c, #6d3557); --ui-side-edge: light-dark(#8f4460, #c08ba3); --ui-side-focus: light-dark(#1f3fbf, #b9c9ff);
+  --ui-side-hover: light-dark(#ffc6bb, #5e2a4b); --ui-side-picked: light-dark(#fff8f6, #ffb3a5); --ui-side-on-picked: light-dark(#38112b, #38112b); --ui-side-soft-picked: light-dark(#7a4761, #6a2a46);
+  --ui-font: Parkinsans, system-ui, sans-serif; --ui-size-text: 14.5px; --ui-size-small: 12.5px; --ui-size-title: 17px; --ui-size-head: 34px; --ui-leading: 1.55;
+  --ui-weight-control: 600; --ui-weight-strong: 700; --ui-weight-head: 800; --ui-track-head: -.035em;
+  --ui-size-control: 38px; --ui-icon-line: 2;
+  --ui-round-small: 9px; --ui-round: 14px; --ui-round-card: 22px; --ui-round-agent: 32%; --ui-face: 100%; --ui-face-letter: 0%; --ui-chip: 24%;
+  --ui-shadow: 0 2px 4px rgb(56 17 43 / .1), 0 16px 40px rgb(56 17 43 / .22); --ui-time: .18s;
+}
+@media (prefers-reduced-motion: reduce) { :root, [data-theme] { --ui-time: 0s } }

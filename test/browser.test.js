@@ -39,7 +39,7 @@ const focused = (page) => page.evaluate(() => { let el = document.activeElement;
 const keys = async (page, ...all) => { for (const k of all) await page.keyboard.press(k); };
 
 const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
-for (const look of ["", "artifacts", "cell", "system-models"]) for (const colorScheme of ["light", "dark"]) test(`axe finds nothing: ${look || "its own look"}, ${colorScheme}`, async (t) => {
+for (const look of ["", "signal", "gouache", "atlas", "artifacts", "cell", "system-models"]) for (const colorScheme of ["light", "dark"]) test(`axe finds nothing: ${look || "its own look"}, ${colorScheme}`, async (t) => {
   for (const url of ["", "workspace.html"]) {
     const page = await open(t, url, { colorScheme, reducedMotion: "reduce" });
     await page.evaluate((l) => localStorage.setItem("examples:look", l), look);
@@ -50,6 +50,36 @@ for (const look of ["", "artifacts", "cell", "system-models"]) for (const colorS
     const found = await page.evaluate(async () => (await axe.run(document, { rules: { "page-has-heading-one": { enabled: true } } })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} (${n.any[0]?.message ?? ""})`).join("; ")}`));
     assert.deepEqual(found, [], url);
   }
+});
+
+test("brands: the switch changes the colors and the letters, with the keyboard too, and comes back next time", async (t) => {
+  const page = await open(t, "brands.html"), now = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector(".app .ui-side")); return [document.getElementById("name").textContent, s.backgroundColor, s.fontFamily.split(",")[0]]; });
+  assert.deepEqual(await now(), ["Signal", "rgb(255, 204, 0)", "Overpass"]);
+  await page.getByRole("radio", { name: "Signal" }).focus();
+  await keys(page, "ArrowRight");
+  assert.deepEqual(await now(), ["Gouache", "rgb(255, 181, 167)", "Parkinsans"]);
+  await keys(page, "ArrowRight");
+  assert.deepEqual(await now(), ["Atlas", "rgb(14, 61, 77)", "Piazzolla"]);
+  assert.ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Piazzolla"); }));
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById("name").textContent === "Atlas");
+  await page.goto(`${home}workspace.html`);
+  assert.equal(await page.inputValue("#looks"), "atlas");
+});
+
+for (const look of ["signal", "gouache", "atlas"]) for (const colorScheme of ["light", "dark"]) test(`axe finds nothing on the page with the brands: ${look}, ${colorScheme}`, async (t) => {
+  const page = await open(t, `brands.html#${look}`, { colorScheme, reducedMotion: "reduce" });
+  await page.evaluate(axe);
+  assert.deepEqual(await page.evaluate(async () => (await axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.any[0]?.message ?? ""})`).join("; ")}`)), []);
+});
+
+test("a side of its own ground: what is in it takes the side's colors", async (t) => {
+  const page = await open(t, "", { colorScheme: "light" });
+  await page.evaluate(() => { localStorage.setItem("examples:look", "atlas"); });
+  await page.reload();
+  const [scheme, text, outside] = await page.evaluate(() => { const at = (el) => getComputedStyle(el); return [at(document.querySelector("#small-shell nav")).colorScheme, at(document.querySelector("#small-shell nav [title=Chat]")).color, at(document.querySelector("#list .ui-group a")).color]; });
+  assert.equal(scheme, "dark");
+  assert.notEqual(text, outside);
 });
 
 test("menu: opens with the keyboard, moves, finds by letter, and goes back to its button", async (t) => {
