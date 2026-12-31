@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Artifacts viewer, new design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<nav class="side" id="side" aria-label="Documents"></nav>
+<main class="sheet" id="sheet"></main>
+<aside class="beside" id="beside" aria-label="Chat and history" hidden></aside>
+<section class="dock" id="dock" aria-label="Ask for a change"></section>
+<div class="tip" id="tip" role="tooltip" popover="manual"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
