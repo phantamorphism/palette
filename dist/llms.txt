@@ -31,7 +31,7 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 ## Rules
 
 - Put `class="ui"` on `<body>`, or around the part of a page that uses the library. It sets the font, the color and the ground.
-- Where HTML has the thing, use it, with a class: `<button class="ui-button">`, `<input class="ui-input">`, `<dialog>`, `<details>`. An element that starts with `ui-` is there only where a browser lacks the behavior.
+- Where HTML has the thing, use it, with a class: `<button class="ui-button">`, `<input class="ui-input">`, `<select class="ui-input">`, `<dialog>`, `<details>`. An element that starts with `ui-` is there only where a browser lacks the behavior.
 - Classes and elements start with `ui-`, tokens with `--ui-`, and so do events: `ui-send`, `ui-select`, `ui-open`, `ui-close`, `ui-stop`, `ui-fold`, `ui-follow`. What an event says is in `event.detail`.
 - No color, size or font of your own where a token says the same.
 - Say what a thing is in ARIA and it looks that way: `aria-current` on the open row, `aria-pressed` on a button that stays down, `aria-busy` on one that works.
@@ -252,6 +252,103 @@ For what is done now and then, so it needn't stand in a bar. Arrows, Home, End a
 </script>
 ```
 
+## Find in a long list
+
+When there are more rows than anybody wants at once, `list` gives the first ones, and `more` gets what was typed and the rows so far, and gives the ones after those. It is asked when the end comes near, with the wheel, a finger or the arrows. An empty answer means that this was all.
+
+```html
+<button class="ui-button" id="find-long"><ui-icon name="history"></ui-icon>Find a version</button>
+<p class="ui-soft" id="found-long" role="status">Nothing chosen yet.</p>
+<script type="module">
+  import { find } from "@phantamorphism/palette";
+  const who = ["Ada", "Sam", "Claude"], did = ["Shorter intro", "New budget", "Date of the market", "Names of the shops", "A word less", "Order of the parts"];
+  const versions = Array.from({ length: 140 }, (_, i) => ({ name: `${140 - i}. ${did[(i * 5) % 6]}`, icon: "page", note: who[(i * 7) % 3] }));
+  // As a server would: twenty at a time, and a moment later.
+  const ask = async (typed, from) => { await new Promise((done) => setTimeout(done, 350)); return versions.filter((v) => v.name.toLowerCase().includes(typed.toLowerCase())).slice(from, from + 20); };
+  document.getElementById("find-long").onclick = async () => {
+    const row = await find({ hint: "Find a version", list: (typed) => ask(typed, 0), more: (typed, rows) => ask(typed, rows.length) });
+    document.getElementById("found-long").textContent = row ? `Chose “${row.name}”.` : "Closed without choosing.";
+  };
+</script>
+```
+
+## Panel on a button
+
+A `ui-panel` with `for` is small and opens from the button that `for` names, as a menu does. For a few settings or facts that belong to that button. A press beside it, Escape, or the keyboard going on closes it. With a `heading` it has a head and a Close, and without one it is only what you put in it. `align="end"` puts it at the other edge of the button.
+
+```html
+<div class="ui-row">
+  <button class="ui-button" id="filter"><ui-icon name="sliders"></ui-icon>Filter</button>
+  <ui-panel for="filter" heading="Filter">
+    <form class="ui-stack">
+      <ui-field><label>Changed by</label><select class="ui-input" name="by"><option>Anybody</option><option>Ada</option><option>Sam</option></select></ui-field>
+      <div>
+        <label class="ui-check"><input type="checkbox" name="drafts" checked><span>With drafts</span></label>
+        <label class="ui-check"><input type="checkbox" name="old"><span>With what is in the archive</span></label>
+      </div>
+    </form>
+  </ui-panel>
+
+  <button class="ui-button ui-plain" id="saved"><i class="ui-dot ui-is-ok"></i>Saved</button>
+  <ui-panel for="saved">
+    <dl class="ui-facts"><dt>Last change</dt><dd>4 min ago, by Ada</dd><dt>Version</dt><dd>140</dd><dt>Size</dt><dd>72 KB</dd></dl>
+  </ui-panel>
+</div>
+```
+
+## Buttons in one
+
+A few buttons that belong together, in one `ui-segmented` with `role="group"` and a name. Each does something when it is pressed, and with `aria-pressed` it can stay down. To choose one of a few, put radio buttons in it instead: see One of a few.
+
+```html
+<div class="ui-row">
+  <div class="ui-segmented" role="group" aria-label="Day" id="day">
+    <button class="ui-only" aria-label="The day before" data-ui-tip="The day before"><ui-icon name="left"></ui-icon></button>
+    <button>Today</button>
+    <button class="ui-only" aria-label="The day after" data-ui-tip="The day after"><ui-icon name="right"></ui-icon></button>
+  </div>
+  <span class="ui-soft" id="day-is" role="status"></span>
+</div>
+<div class="ui-row gap-above">
+  <div class="ui-segmented" role="group" aria-label="Show" id="shown">
+    <button aria-pressed="true">Names</button>
+    <button aria-pressed="false">Sizes</button>
+    <button aria-pressed="true">Links</button>
+  </div>
+</div>
+<script type="module">
+  const [before, today, after] = document.querySelectorAll("#day button");
+  let away = 0;
+  const go = (to) => { away = to; today.disabled = !to; document.getElementById("day-is").textContent = new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(to, "day"); };
+  before.onclick = () => go(away - 1); today.onclick = () => go(0); after.onclick = () => go(away + 1);
+  go(0);
+  for (const b of document.querySelectorAll("#shown button")) b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+</script>
+```
+
+## Tools over a drawing
+
+Buttons that float over what they work on. Plain buttons in a `ui-tools` with `role="group"` and a name, and an `hr` between those that don't belong together. The one in use gets `aria-pressed="true"`. Put it where you like: in something with `position: relative`, this style keeps it at the foot, in the middle. What doesn't fit on a phone can be pushed sideways.
+
+```html
+<div class="drawing">
+  <svg viewBox="0 0 640 260" role="img" aria-label="Two boxes with a line between them"><path d="M232 104h60q16 0 16 16v8q0 16 16 16h84"/><rect x="92" y="70" width="140" height="68" rx="12"/><rect x="408" y="110" width="140" height="68" rx="12"/><text x="162" y="109">Shops</text><text x="478" y="149">Market</text></svg>
+  <div class="ui-tools" role="group" aria-label="Drawing" id="draw-tools" style="position: absolute; inset: auto 0 14px; margin: 0 auto">
+    <button class="ui-button ui-plain ui-only" aria-pressed="true" aria-label="Change" data-ui-tip="Change" data-ui-keys="E"><ui-icon name="edit"></ui-icon></button>
+    <button class="ui-button ui-plain ui-only" aria-pressed="false" aria-label="Add a box" data-ui-tip="Add a box" data-ui-keys="B"><ui-icon name="plus"></ui-icon></button>
+    <button class="ui-button ui-plain ui-only" aria-pressed="false" aria-label="Comment" data-ui-tip="Comment" data-ui-keys="C"><ui-icon name="chat"></ui-icon></button>
+    <hr>
+    <button class="ui-button ui-plain ui-only" aria-label="Undo" data-ui-tip="Undo"><ui-icon name="undo"></ui-icon></button>
+    <hr>
+    <button class="ui-button ui-plain"><ui-icon name="play"></ui-icon>Play</button>
+  </div>
+</div>
+<script type="module">
+  const tools = [...document.querySelectorAll("#draw-tools [aria-pressed]")];
+  for (const tool of tools) tool.onclick = () => { for (const t of tools) t.setAttribute("aria-pressed", t === tool); };
+</script>
+```
+
 ## Field
 
 `ui-field` ties a label, a hint and what is wrong to an input, a select or a textarea. Set its `error` for what your own check finds. What the browser finds, such as an empty field that is `required`, shows in the same place.
@@ -314,6 +411,25 @@ For two to four short choices that take effect at once. For more, use a select. 
 </fieldset>
 ```
 
+## Select that explains
+
+When the names alone don't tell people what to choose. Put a `ui-select` around your `select`, and a `data-ui-note` on each option that needs a word more. The select stays what it is: it has the value, sends it with a form, and says `input` and `change`. For choices that explain themselves, a plain select is enough.
+
+```html
+<div class="narrow">
+  <ui-field>
+    <label>Who can open it</label>
+    <ui-select><select class="ui-input" name="access" id="access">
+      <option value="me" data-ui-note="Nobody else sees that it is there.">Only me</option>
+      <option value="named" data-ui-note="You choose them by name, and can take them out again." selected>People I add</option>
+      <option value="team" data-ui-note="Whoever joins later can open it too.">Everybody in the team</option>
+      <option value="link" data-ui-note="Your team has switched this off." disabled>Anybody with the link</option>
+    </select></ui-select>
+    <small>You can change this at any time.</small>
+  </ui-field>
+</div>
+```
+
 ## List
 
 Rows to pick from. The one that is open gets `aria-current="true"`. Give a row an icon or a face, a second line in `small`, and something at its end. A `details` with `ui-group` holds rows that open and close, and `ui-label` stands over a few that belong together.
@@ -370,6 +486,27 @@ A part of the page with a title that opens and closes. In a shell it stands besi
   button.onclick = () => panel.toggle();
   for (const type of ["ui-open", "ui-close"]) panel.addEventListener(type, () => button.setAttribute("aria-pressed", panel.open));
 </script>
+```
+
+## Tabs in a panel
+
+Put `ui-tabs` with `slot="tabs"` in a panel, and they stand in its head, in place of the title. The `heading` is still what the panel is called for whoever can't see it. The parts they show lie beside them in the panel, each with its `data-tab`.
+
+```html
+<div class="frame aside">
+  <ui-panel heading="About the launch plan" open>
+    <ui-tabs slot="tabs" selected="facts">
+      <div role="tablist" aria-label="About the launch plan">
+        <button value="facts">Details</button>
+        <button value="versions">Versions</button>
+        <button value="people">People</button>
+      </div>
+    </ui-tabs>
+    <div data-tab="facts"><dl class="ui-facts"><dt>Type</dt><dd>Page</dd><dt>Changed</dt><dd>4 min ago, by Ada</dd><dt>Drafts</dt><dd>2</dd></dl></div>
+    <div data-tab="versions">There are 140 versions. The last one is from today.</div>
+    <div data-tab="people">Ada and Sam can change it.</div>
+  </ui-panel>
+</div>
 ```
 
 ## Shell
@@ -441,7 +578,7 @@ In place of a list or a page that has nothing in it: say so, say why, and offer 
 
 ## Chip, dot and face
 
-Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has the sharp corner that its face has. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
+Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has the sharp corner that its face has. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter. Somebody who has picked a color gets it with `color`: best one of the `--ui-who-…` tokens, which can be read in light and dark.
 
 ```html
 <div class="ui-row" id="who">
@@ -457,6 +594,10 @@ Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--
     h("span", { class: `ui-chip ui-${kind}`, style: { "--who": colorOf(name) } }, name, h("small", {}, doing))),
     ...["Ada", "Claude", "Sam", "Notes"].map((name, i) => h("ui-avatar", { name, kind: ["person", "agent", "person", "app"][i] })));
 </script>
+<div class="ui-row gap-above" role="group" aria-label="The same name in the colors that there are">
+  <ui-avatar name="Ada" color="var(--ui-who-1)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-2)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-3)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-4)"></ui-avatar>
+  <ui-avatar name="Ada" color="var(--ui-who-5)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-6)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-7)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-8)"></ui-avatar>
+</div>
 ```
 
 ## Card
