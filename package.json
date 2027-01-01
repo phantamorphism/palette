@@ -19,13 +19,13 @@
   "scripts": {
     "start": "node examples/serve.js",
     "build": "node build.js",
-    "test": "node --test test/tokens.test.js && node --test test/types.test.js test/browser.test.js"
+    "test": "node --test test/tokens.test.js test/cell.test.js && node --test test/types.test.js test/browser.test.js"
   },
   "devDependencies": {
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "axe-core": "4.11.0",
-    "esbuild": "0.27.2",
+    "esbuild": "0.28.2",
     "playwright": "1.57.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",

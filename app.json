@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/phantamorphism/workerd-desktop/main/app.schema.json",
+  "id": "phantamorphism.palette",
+  "name": "Palette",
+  "description": "The UI library: every piece of it live, in each look, light and dark.",
+  "icon": "cell/icon.png",
+  "compatibilityDate": "2026-12-01",
+  "workers": {
+    "web": { "main": "cell/web.js", "network": "none" }
+  },
+  "windows": {
+    "main": { "title": "Palette", "width": 1200, "height": 820 }
+  }
+}

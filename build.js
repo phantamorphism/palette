@@ -50,7 +50,8 @@ export function parts() {
 }
 const inline = (s) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
-function examples() {
+/** The page with all of them. */
+export function examples() {
   const all = parts(), list = tokens(), groups = [...new Set(all.map((p) => p.group))];
   const nav = `<ul class="ui-list"><li><a class="ui-item" href="#tokens"><span class="ui-item-text">Tokens</span></a></li></ul>${groups.map((g) => `<p class="ui-label navtitle">${escape(g)}</p><ul class="ui-list">${all.filter((p) => p.group === g).map((p) => `<li><a class="ui-item" href="#${p.id}"><span class="ui-item-text">${escape(p.title)}</span></a></li>`).join("")}</ul>`).join("")}`;
   const swatch = (t) => (/^(light-dark|color-mix|transparent)/.test(t.value) ? `<i class="swatch" style="background:var(${t.name})"></i>` : t.name.startsWith("--ui-round") ? `<i class="swatch" style="border-radius:var(${t.name})"></i>` : "");
@@ -83,7 +84,9 @@ export function build() {
   fs.writeFileSync(at("dist/llms.txt"), forAgents());
   fs.copyFileSync(at("src/fonts.css"), at("dist/fonts.css"));
   for (const d of ["fonts", "licenses"]) fs.cpSync(at(d === "fonts" ? "src/fonts" : d), at("dist", d), { recursive: true });
-  fs.writeFileSync(at("dist/examples/index.html"), examples());
+  const page = examples();
+  fs.writeFileSync(at("dist/examples/index.html"), page);
+  fs.writeFileSync(at("cell/examples.html"), page); // committed, so that Cell needs no build either
   for (const f of ["page.css", "page.js", "workspace.html", "workspace.js"]) fs.copyFileSync(at("examples", f), at("dist/examples", f));
 }
 if (process.argv[1] === import.meta.filename) { build(); console.log("Built dist/."); }

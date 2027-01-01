@@ -17,6 +17,10 @@ Open http://localhost:8780. It needs Node 20.19 or later and nothing installed. 
 
 Choose a look at the top: its own, or those of artifacts, Cell and System models. **Workspace** is a whole page made with it, with documents and a chat that is beside the page or floats.
 
+### In Cell
+
+Cell, from [workerd-desktop](https://github.com/phantamorphism/workerd-desktop), shows the same pages as an app. Add this folder there, or run `cell .` here. Nothing has to be installed or built first. After a change, `npm run build` here and **Restart** in the app's settings.
+
 ## Read on
 
 | | |
