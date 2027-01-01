@@ -6,7 +6,9 @@
 body.ui { margin: 0 }
 :where(.ui) ::selection { background: color-mix(in srgb, var(--ui-focus) 24%, transparent) }
 :where(.ui, .ui *, [class*="ui-"], [class*="ui-"] *) { box-sizing: border-box }
-[class*="ui-"][hidden], ui-shell [hidden] { display: none }
+[class*="ui-"][hidden], :is(ui-field, ui-tabs)[hidden], ui-shell [hidden] { display: none }
+/* These lay out what has no class of its own, and hidden still means hidden there. */
+:is(ui-menu, ui-composer, .ui-check, .ui-segmented, .ui-item-text, .ui-message, .ui-dialog) [hidden], .ui-card [hidden][hidden] { display: none }
 :where(.ui, [class*="ui-"]) :focus-visible, [class*="ui-"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px }
 /* Read out and not shown. */
 .ui-unseen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }

@@ -1,5 +1,16 @@
 # What changed
 
+## 0.2.2
+
+Mistakes that projects found while using it. Nothing looks different, and no name went.
+
+- **A menu keeps to its button** when the window changes its size, or when something else moves the button. It used to stay behind, with an error on the console.
+- **A menu forgets the letters** that were typed to find something once it closes, or once an arrow, Home or End moves on.
+- **A menu finds its button whenever that comes**: after the menu, with an `id` that is set later, or as a new button in place of the old one. A button that you gave it with `menu.button = …` stays.
+- **`hidden` hides** a `ui-field` and a `ui-tabs`, and what lies in a menu, a dialog, a composer, a message, a card, a row, a `ui-check` or a `ui-segmented`. If something of yours was `hidden` and showed all the same, it is gone now.
+- **A toast that came in a dialog stays** when that dialog closes or is taken away, for as long as it would have.
+- **The letters can be reached by name** in a project that installs the package: `@phantamorphism/palette/fonts/Geist.woff2`, and the same for `GeistMono` and `GeistSerif`.
+
 ## 0.2.0
 
 A new look, drawn from the Artifacts viewer, and a few new pieces. **No token, class, element, attribute, event or function was renamed or taken away**, so a page that uses 0.1.0 goes on working. It will look different.
