@@ -41,6 +41,20 @@ It comes from one real screen, the Artifacts viewer, that was designed first. Wh
 | Chip, dot, face, card, facts, table, prose | small, and everybody drew their own |
 | Message, log, composer | for the chat. Cell's logs need the same log |
 
+## Added since
+
+Each was asked for by a project that uses this. Where a piece was there already, it learned one thing more, and only the select is an element of its own.
+
+| Piece | Why it is like this |
+|---|---|
+| Select that explains | A browser's list shows names only. The `select` stays yours and keeps the value, so forms, labels, React and a page without the script go on as before, and only the list is drawn here |
+| Panel on a button | It is the panel, small, and not a third thing between a menu and a panel. A menu holds things to do, a panel holds anything |
+| Tabs in a panel's head | They stand where the title was, since both would say the same. The title is still read out |
+| Buttons in one | It looks like one of a few, so it is the same class. What is in it says which it is: radio buttons choose, buttons do |
+| Tools over a drawing | A class, because Tab and a name for the group are enough for a few buttons. Where it lies is up to the page |
+| More rows in find | A second function, and not a place in the list as a number, since only the page knows how its rows go on |
+| A face in a given color | An attribute, and not `--who`, because a face inside something that has `--who` for another name would have changed |
+
 ## Not in it, on purpose
 
 - **Markdown.** Turning an agent's text into elements safely is work of its own, and belongs in the chat or beside this. `ui-prose` styles what comes out.

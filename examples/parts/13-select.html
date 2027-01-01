@@ -1,0 +1,17 @@
+<!--
+Select that explains
+Filling in
+When the names alone don't tell people what to choose. Put a `ui-select` around your `select`, and a `data-ui-note` on each option that needs a word more. The select stays what it is: it has the value, sends it with a form, and says `input` and `change`. For choices that explain themselves, a plain select is enough.
+-->
+<div class="narrow">
+  <ui-field>
+    <label>Who can open it</label>
+    <ui-select><select class="ui-input" name="access" id="access">
+      <option value="me" data-ui-note="Nobody else sees that it is there.">Only me</option>
+      <option value="named" data-ui-note="You choose them by name, and can take them out again." selected>People I add</option>
+      <option value="team" data-ui-note="Whoever joins later can open it too.">Everybody in the team</option>
+      <option value="link" data-ui-note="Your team has switched this off." disabled>Anybody with the link</option>
+    </select></ui-select>
+    <small>You can change this at any time.</small>
+  </ui-field>
+</div>

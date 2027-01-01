@@ -1,0 +1,19 @@
+<!--
+Tabs in a panel
+Finding your way
+Put `ui-tabs` with `slot="tabs"` in a panel, and they stand in its head, in place of the title. The `heading` is still what the panel is called for whoever can't see it. The parts they show lie beside them in the panel, each with its `data-tab`.
+-->
+<div class="frame aside">
+  <ui-panel heading="About the launch plan" open>
+    <ui-tabs slot="tabs" selected="facts">
+      <div role="tablist" aria-label="About the launch plan">
+        <button value="facts">Details</button>
+        <button value="versions">Versions</button>
+        <button value="people">People</button>
+      </div>
+    </ui-tabs>
+    <div data-tab="facts"><dl class="ui-facts"><dt>Type</dt><dd>Page</dd><dt>Changed</dt><dd>4 min ago, by Ada</dd><dt>Drafts</dt><dd>2</dd></dl></div>
+    <div data-tab="versions">There are 140 versions. The last one is from today.</div>
+    <div data-tab="people">Ada and Sam can change it.</div>
+  </ui-panel>
+</div>

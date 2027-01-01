@@ -1,0 +1,21 @@
+<!--
+Tools over a drawing
+Doing something
+Buttons that float over what they work on. Plain buttons in a `ui-tools` with `role="group"` and a name, and an `hr` between those that don't belong together. The one in use gets `aria-pressed="true"`. Put it where you like: in something with `position: relative`, this style keeps it at the foot, in the middle. What doesn't fit on a phone can be pushed sideways.
+-->
+<div class="drawing">
+  <svg viewBox="0 0 640 260" role="img" aria-label="Two boxes with a line between them"><path d="M232 104h60q16 0 16 16v8q0 16 16 16h84"/><rect x="92" y="70" width="140" height="68" rx="12"/><rect x="408" y="110" width="140" height="68" rx="12"/><text x="162" y="109">Shops</text><text x="478" y="149">Market</text></svg>
+  <div class="ui-tools" role="group" aria-label="Drawing" id="draw-tools" style="position: absolute; inset: auto 0 14px; margin: 0 auto">
+    <button class="ui-button ui-plain ui-only" aria-pressed="true" aria-label="Change" data-ui-tip="Change" data-ui-keys="E"><ui-icon name="edit"></ui-icon></button>
+    <button class="ui-button ui-plain ui-only" aria-pressed="false" aria-label="Add a box" data-ui-tip="Add a box" data-ui-keys="B"><ui-icon name="plus"></ui-icon></button>
+    <button class="ui-button ui-plain ui-only" aria-pressed="false" aria-label="Comment" data-ui-tip="Comment" data-ui-keys="C"><ui-icon name="chat"></ui-icon></button>
+    <hr>
+    <button class="ui-button ui-plain ui-only" aria-label="Undo" data-ui-tip="Undo"><ui-icon name="undo"></ui-icon></button>
+    <hr>
+    <button class="ui-button ui-plain"><ui-icon name="play"></ui-icon>Play</button>
+  </div>
+</div>
+<script type="module">
+  const tools = [...document.querySelectorAll("#draw-tools [aria-pressed]")];
+  for (const tool of tools) tool.onclick = () => { for (const t of tools) t.setAttribute("aria-pressed", t === tool); };
+</script>
