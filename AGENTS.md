@@ -19,6 +19,10 @@ To use the library, read `dist/llms.txt`. This page is for changing it.
 
 Before you push, `npm ci`, then `npm run build` and `npm test`. The tests need a browser: `npx playwright install chromium` once, or `CHROME=/path/to/chrome`. `BROWSER=webkit` tries Safari's engine, which Cell runs in on a Mac.
 
+## Versions
+
+Every merge to main gets the next small version, as a tag such as `v0.3.1`, from `.github/workflows/versions.yml`. Once a day the same file brings in small new versions of the projects this one uses, if the tests pass. So nobody raises the last number. If a change may ask for changes in a project that uses this one, or looks different there, raise the middle number of `version` in `package.json` in the same pull request. [How it works](https://github.com/phantamorphism/workerd-desktop/tree/main/.github/actions/versions).
+
 ## Rules
 
 - `dist/palette.css`, `dist/palette.js`, `dist/llms.txt` and `cell/examples.html` are committed. Change `src/`, build, and commit both. A test compares them.
