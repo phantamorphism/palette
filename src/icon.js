@@ -15,6 +15,8 @@ const ICONS = {
   undo: "M8.5 5L4.5 9l4 4M4.5 9H14a5.5 5.5 0 0 1 0 11H9", history: "M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8", refresh: "M19.5 5v4.5H15M4.5 19v-4.5H9M18.9 9.5A7.5 7.5 0 0 0 5.6 8M5.1 14.5A7.5 7.5 0 0 0 18.4 16",
   info: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 11v5M12 8h.01", warn: "M12 4.5l8.5 15h-17zM12 10v4.5M12 17h.01", person: "M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM4.8 20a7.3 7.3 0 0 1 14.4 0",
   agent: "M12 3.5l2.1 6.4 6.4 2.1-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1z", sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1", moon: "M19.5 14A8 8 0 1 1 10 4.5a6.3 6.3 0 0 0 9.5 9.5z",
+  // These two redrawn in lines from Phosphor Icons 2, MIT, Copyright (c) 2023 Phosphor Icons: licenses/phosphor-icons.txt.
+  gear: "M10.4 5.3L10.8 3.2L13.2 3.2L13.6 5.3L15.6 6.1L17.4 4.9L19.1 6.6L17.9 8.4L18.7 10.4L20.8 10.8L20.8 13.2L18.7 13.6L17.9 15.6L19.1 17.4L17.4 19.1L15.6 17.9L13.6 18.7L13.2 20.8L10.8 20.8L10.4 18.7L8.4 17.9L6.6 19.1L4.9 17.4L6.1 15.6L5.3 13.6L3.2 13.2L3.2 10.8L5.3 10.4L6.1 8.4L4.9 6.6L6.6 4.9L8.4 6.1zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", shop: "M5.5 4.5h13l2 5v1.2a2.83 2.83 0 0 1-5.67 0 2.83 2.83 0 0 1-5.66 0 2.83 2.83 0 0 1-5.67 0V9.5zM3.5 9.5h17M5 13.3V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-4.7",
 };
 const drawn = new Set();
 
@@ -35,7 +37,7 @@ class Icon extends Base {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    styled(root, `:host{display:inline-block;flex:none;width:var(--ui-size-icon,16px);height:var(--ui-size-icon,16px)}:host([hidden]){display:none}svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}`);
+    styled(root, `:host{display:inline-block;flex:none;width:var(--ui-size-icon,16px);height:var(--ui-size-icon,16px)}:host([hidden]){display:none}svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:var(--ui-stroke,1.7);stroke-linecap:round;stroke-linejoin:round}`);
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
@@ -51,7 +53,7 @@ class Icon extends Base {
     this.#path.setAttribute("d", d);
     this.#path.style.fill = this.name === "stop" ? "currentColor" : "";
     // A dot is a line of no length, and wants a wider pen.
-    this.#path.style.strokeWidth = this.name === "more" ? "2.6" : "";
+    this.#path.style.strokeWidth = this.name === "more" ? "calc(1px * var(--ui-stroke, 1.7) + .9px)" : "";
   }
 }
 reflect(Icon, { name: words("name") });

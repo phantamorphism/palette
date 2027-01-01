@@ -10,6 +10,7 @@ body.whole { height: 100dvh; overflow: hidden }
 .code { margin-top: var(--ui-space-3); color: var(--ui-soft) } .code summary { width: fit-content; cursor: pointer; font-size: var(--ui-size-small) } .code pre { margin-top: var(--ui-space-2); max-height: 420px; color: var(--ui-text) }
 .narrow { max-width: 420px } .gap-above { margin-top: var(--ui-space-3) } .short { height: 190px; border: 1px solid var(--ui-line); border-radius: var(--ui-round) }
 .frame { height: 260px; border-radius: var(--ui-round-card); overflow: hidden; box-shadow: var(--ui-shadow-sheet) }
+.inside:not([hidden]) { display: block; width: 100%; height: 100%; border: 0 } .alone { height: 110px; border-radius: var(--ui-round-card); box-shadow: var(--ui-shadow-sheet) }
 .aside:not([hidden]) { display: flex; justify-content: flex-end; background: var(--ui-page) } .aside > ui-panel { --from: 0 0 }
 .drawing { position: relative; border-radius: var(--ui-round-card); overflow: hidden; background: radial-gradient(var(--ui-line) 1px, transparent 1px) center / 18px 18px var(--ui-surface) } .drawing svg { display: block; width: 100%; height: 260px } .drawing :is(rect, path) { fill: none; stroke: var(--ui-mark); stroke-width: 1.5 } .drawing rect { fill: var(--ui-page) } .drawing text { fill: var(--ui-text); font: var(--ui-weight-control) 14px var(--ui-font); text-anchor: middle }
 .swatch { display: block; width: 30px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-line) }

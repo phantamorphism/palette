@@ -28,6 +28,17 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 <script type="importmap">{ "imports": { "@phantamorphism/palette": "./palette.js" } }</script>
 ```
 
+### Only icons, or only tabs
+
+`icon.js` and `tabs.js` are those two elements alone, 10 and 7 kB in place of 112, for a drawing in a frame or another page that needs nothing else. `icon.js` gives `icon()`, `iconNames()` and `defineIcons()`, and works without `palette.css` too. Tabs need it for their looks. Where `palette.js` is loaded, both are in it already.
+
+```html
+<script type="module" src="icon.js"></script>
+<ui-icon name="gear"></ui-icon>
+```
+
+With a bundler: `import { icon } from "@phantamorphism/palette/icon.js"` and `import "@phantamorphism/palette/tabs.js"`.
+
 ## Rules
 
 - Put `class="ui"` on `<body>`, or around the part of a page that uses the library. It sets the font, the color and the ground.
@@ -51,9 +62,15 @@ Set some tokens after `palette.css`. `looks/` has one file for each of artifacts
 
 Light or dark follows the system. `data-theme="light"` or `"dark"` on `<html>`, or on a part of the page, says otherwise. Check that text can still be read on your colors.
 
+## On one part of a page
+
+`class="ui ui-tokens"` puts all of the tokens on that part again, as they are here. What the page sets for itself stops there, and a look of your own for that part goes on the same element: `.mine { --ui-accent: … }`. It is light or dark as the page around it is, or as its own `data-theme` says.
+
+`palette.css` also lets the page itself be light or dark. A page that is only ever light says `:root { color-scheme: light }` after it.
+
 ## Inside a shadow root
 
-A page's stylesheet doesn't reach in there, but tokens do. `useStyles(root)` brings the rest.
+A page's stylesheet doesn't reach in there, but tokens do. `useStyles(root)` brings the rest. In a page that has no `palette.css`, or one whose look should stay outside, put `class="ui-tokens"` on the element that the shadow root hangs on, and the tokens are in there too. `ask()`, `find()`, `toast()` and tips open on the page itself, so they need `palette.css` there.
 
 ## With React
 
@@ -98,6 +115,7 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-size-text`: Text and controls of the frame
 - `--ui-size-read`: What people read: messages, prose, what is typed. A document sets it to 16px or more
 - `--ui-size-title`: The title of a panel, a dialog or a section
+- `--ui-size-large`: The title of a part of a long page, or a number that stands alone. Between a title and the head of a page
 - `--ui-size-head`: The title of a page
 - `--ui-leading`: Height of a line of text
 - `--ui-weight-control`: Text on a button
@@ -107,6 +125,7 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-size-field`: Height of a field, and of the buttons that answer a form or a dialog
 - `--ui-size-touch`: Both with a finger
 - `--ui-size-icon`: An icon
+- `--ui-stroke`: How thick its lines are, on its own field of 24 by 24. Thinner suits a large one
 - `--ui-space-1`: Inside one thing
 - `--ui-space-2`: Between things that belong together, and around the sheet
 - `--ui-space-3`: one of eight, picked by colorOf(name)
@@ -160,10 +179,18 @@ Where there is no room for words and the drawing is well known. Always give it a
 
 ## Icon
 
-Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24.
+Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24. `--ui-size-icon` makes them larger, and `--ui-stroke` their lines thinner or thicker, on one or on all.
 
 ```html
 <ul class="icons" id="icons"></ul>
+<div class="ui-row" style="--ui-size-icon: 32px; gap: var(--ui-space-5); margin-top: var(--ui-space-5)">
+  <ui-icon name="shop" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="shop"></ui-icon>
+  <ui-icon name="gear" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="gear"></ui-icon>
+  <ui-icon name="more" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="more"></ui-icon>
+</div>
 <script type="module">
   import { h, icon, iconNames } from "@phantamorphism/palette";
   document.getElementById("icons").append(...iconNames().map((name) => h("li", {}, icon(name), h("small", {}, name))));
@@ -535,6 +562,37 @@ The frame of an app: `slot="side"` on the ground, the main part as a sheet on it
 </div>
 ```
 
+## Shell with more room
+
+For a drawing, a map or a page in a frame. `flush` lets the main part run up to the edges. `fold="peek"` leaves only an edge of the folded side: a mouse that rests there, a finger that presses or pulls it, or Enter on it brings the side out over the main part, and it goes when they do. The button with `data-ui-fold` keeps it there. On a phone `--ui-side-over: 100%` gives the side all of the width, and then it needs a `data-ui-fold` of its own to close it. A frame doesn't tell the page that it has scrolled, so listen in there and set `scrolled`.
+
+```html
+<div class="frame">
+  <ui-shell flush fold="peek" folded id="edge-shell" style="--ui-side: 200px; --ui-side-over: 100%">
+    <nav slot="side" aria-label="Maps" class="pad">
+      <div class="sidehead"><h3 class="ui-title ui-grow">Maps</h3><button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Keep the maps open" data-ui-tip="Keep open"><ui-icon name="side"></ui-icon></button></div>
+      <ul class="ui-list">
+        <li><a class="ui-item" href="#shell-edge" aria-current="true"><ui-icon name="page"></ui-icon><span class="ui-item-text">Harbour</span></a></li>
+        <li><a class="ui-item" href="#shell-edge"><ui-icon name="page"></ui-icon><span class="ui-item-text">Old town</span></a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <header class="ui-bar">
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Maps" data-ui-tip="Maps"><ui-icon name="side"></ui-icon></button>
+        <h3 class="ui-title">Harbour</h3>
+        <button class="ui-button ui-plain ui-only" aria-label="Shop" data-ui-tip="Shop"><ui-icon name="shop"></ui-icon></button>
+        <button class="ui-button ui-plain ui-only" aria-label="Settings" data-ui-tip="Settings"><ui-icon name="gear"></ui-icon></button>
+      </header>
+      <iframe class="inside" title="The map" srcdoc="<!doctype html><html lang=en><style>:root{color-scheme:light dark}body{margin:0;height:900px;background:repeating-linear-gradient(0deg,#8883 0 1px,#0000 1px 24px),repeating-linear-gradient(90deg,#8883 0 1px,#0000 1px 24px)}</style><title>The map</title><body><script>addEventListener('scroll',()=>parent.postMessage({scrolled:scrollY>2},'*'))</script>"></iframe>
+    </div>
+  </ui-shell>
+</div>
+<script type="module">
+  const shell = document.getElementById("edge-shell"), frame = shell.querySelector("iframe");
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow) shell.scrolled = e.data.scrolled; });
+</script>
+```
+
 ## Notice
 
 For what stays true until something changes, at the place it is about. `ui-is-ok`, `ui-is-wait` and `ui-is-bad` give the tone, and the words have to say it too. Something that just went wrong gets `role="alert"`.
@@ -573,6 +631,20 @@ In place of a list or a page that has nothing in it: say so, say why, and offer 
   <h3 class="ui-title">No apps yet</h3>
   <p>An app is a folder with an app.json. Each one runs in a process of its own.</p>
   <div class="ui-row"><button class="ui-button ui-main">Browse the marketplace</button><button class="ui-button">Add app</button></div>
+</div>
+```
+
+## Sizes of text
+
+`ui-head` for the title of a page or a document, `ui-large` for the title of a part of a long page or for a number that stands alone, and `ui-title` for a panel, a dialog or a section. `ui-small` for hints and times. Which heading it is, `h1` to `h4`, follows from the page and not from the size.
+
+```html
+<div class="ui-stack">
+  <h3 class="ui-head">Harbour market</h3>
+  <h4 class="ui-large">What we still need</h4>
+  <h5 class="ui-title">Stalls</h5>
+  <div class="ui-prose"><p>Eleven are taken, and three people wait for an answer.</p></div>
+  <small class="ui-small ui-faint">Changed 4 min ago</small>
 </div>
 ```
 
@@ -716,4 +788,22 @@ A quiet bar at the foot of a page that leads to the chat. It is a button, and wh
 
 ```html
 <button class="ui-ask"><ui-avatar name="Claude" kind="agent" style="--ui-avatar: 20px"></ui-avatar><span>Ask for a change</span><kbd class="ui-key">Ctrl J</kbd></button>
+```
+
+## Only on one part
+
+`class="ui-tokens"` puts all of the tokens on a part of a page again, so what the page sets for itself stops there, and `data-theme` there makes only that part light or dark. On the element that a shadow root hangs on it does the same for what is in there. Icons and tabs have a small file each, `icon.js` and `tabs.js`, for a page that needs nothing else of `palette.js`.
+
+```html
+<div class="ui-row" id="parts" style="--ui-accent: #ad4200; --ui-on-accent: #ffffff; --ui-round-button: 4px">
+  <div class="ui-card"><p class="ui-small ui-soft">What the page sets</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+  <div class="ui ui-tokens ui-card"><p class="ui-small ui-soft">A part of its own</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+  <div class="ui ui-tokens ui-card" data-theme="dark"><p class="ui-small ui-soft">And dark</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+</div>
+<p class="ui-row gap-above"><button class="ui-button" id="alone-open">A page with only icons and tabs</button></p>
+<div class="gap-above" id="alone-here"></div>
+<script type="module">
+  import { h } from "@phantamorphism/palette";
+  document.getElementById("alone-open").onclick = () => document.getElementById("alone-here").replaceChildren(h("iframe", { class: "inside alone", src: "alone.html", title: "A page with only icons and tabs" }));
+</script>
 ```

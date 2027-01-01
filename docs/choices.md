@@ -5,6 +5,7 @@ The aim: one base UI library for all the projects, on standard web technology, l
 ## How it is made
 
 - **HTML first, elements second.** A `<button>` with a class already works in forms, with labels, with the keyboard and in React. A `<ui-button>` would have to earn all that back. So elements exist only for behavior that browsers lack.
+- **Two elements can be had alone**, `ui-icon` and `ui-tabs`, because drawings in frames wanted just those. Each is a file of its own that carries what it is made with, so it stays one file and no order of loading.
 - **Your content stays in the page.** What you put in an element isn't copied into its shadow root, so your CSS, ids and React go on working. Only the library's own frame is in there.
 - **Tokens are written in CSS**, with `light-dark()`, as artifacts and Cell already did. Elanor keeps them as JSON and compiles them. That pays off with a design tool to feed, and there is none here.
 - **No cascade layers.** The projects have rules for plain `button` and `input`, and those would win over a layer. A single class wins over them, so a page can move over piece by piece. A class of the page's own that comes later still wins over ours.

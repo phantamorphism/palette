@@ -17,6 +17,14 @@
       "types": "./types/index.d.ts",
       "default": "./dist/palette.js"
     },
+    "./icon.js": {
+      "types": "./types/icon.d.ts",
+      "default": "./dist/icon.js"
+    },
+    "./tabs.js": {
+      "types": "./types/tabs.d.ts",
+      "default": "./dist/tabs.js"
+    },
     "./react": {
       "types": "./types/react.d.ts"
     },
@@ -28,6 +36,8 @@
   },
   "sideEffects": [
     "./dist/palette.js",
+    "./dist/icon.js",
+    "./dist/tabs.js",
     "**/*.css"
   ],
   "engines": {

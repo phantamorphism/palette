@@ -1,5 +1,7 @@
 // Only compiled, never run: what the types should allow, and what they shouldn't.
 import { ask, colorOf, find, h, icon, toast, useStyles } from "@phantamorphism/palette";
+import { icon as icon2, type UiIcon } from "@phantamorphism/palette/icon.js";
+import type { UiTabs } from "@phantamorphism/palette/tabs.js";
 
 const panel = h("ui-panel", { heading: "Chat", float: true, "onui-close": () => {} }, h("p", {}, "Hello", null, false, 3));
 panel.show();
@@ -23,4 +25,10 @@ h("ui-select", {}, h("select", { class: "ui-input" })).control?.value.trim();
 h("ui-avatar", { name: "Ada" }).color = "var(--ui-who-3)";
 const color: string = colorOf("Ada");
 useStyles(document.createElement("div").attachShadow({ mode: "open" }));
-export { color, id, sure };
+const tabs: UiTabs | null = document.querySelector("ui-tabs");
+tabs?.selected;
+const shell = document.querySelector("ui-shell")!;
+shell.fold = "peek";
+shell.scrolled = shell.flush;
+const alone: UiIcon = icon2("gear");
+export { alone, color, id, sure };

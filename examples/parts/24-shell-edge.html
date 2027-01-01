@@ -1,0 +1,29 @@
+<!--
+Shell with more room
+Finding your way
+For a drawing, a map or a page in a frame. `flush` lets the main part run up to the edges. `fold="peek"` leaves only an edge of the folded side: a mouse that rests there, a finger that presses or pulls it, or Enter on it brings the side out over the main part, and it goes when they do. The button with `data-ui-fold` keeps it there. On a phone `--ui-side-over: 100%` gives the side all of the width, and then it needs a `data-ui-fold` of its own to close it. A frame doesn't tell the page that it has scrolled, so listen in there and set `scrolled`.
+-->
+<div class="frame">
+  <ui-shell flush fold="peek" folded id="edge-shell" style="--ui-side: 200px; --ui-side-over: 100%">
+    <nav slot="side" aria-label="Maps" class="pad">
+      <div class="sidehead"><h3 class="ui-title ui-grow">Maps</h3><button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Keep the maps open" data-ui-tip="Keep open"><ui-icon name="side"></ui-icon></button></div>
+      <ul class="ui-list">
+        <li><a class="ui-item" href="#shell-edge" aria-current="true"><ui-icon name="page"></ui-icon><span class="ui-item-text">Harbour</span></a></li>
+        <li><a class="ui-item" href="#shell-edge"><ui-icon name="page"></ui-icon><span class="ui-item-text">Old town</span></a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <header class="ui-bar">
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Maps" data-ui-tip="Maps"><ui-icon name="side"></ui-icon></button>
+        <h3 class="ui-title">Harbour</h3>
+        <button class="ui-button ui-plain ui-only" aria-label="Shop" data-ui-tip="Shop"><ui-icon name="shop"></ui-icon></button>
+        <button class="ui-button ui-plain ui-only" aria-label="Settings" data-ui-tip="Settings"><ui-icon name="gear"></ui-icon></button>
+      </header>
+      <iframe class="inside" title="The map" srcdoc="<!doctype html><html lang=en><style>:root{color-scheme:light dark}body{margin:0;height:900px;background:repeating-linear-gradient(0deg,#8883 0 1px,#0000 1px 24px),repeating-linear-gradient(90deg,#8883 0 1px,#0000 1px 24px)}</style><title>The map</title><body><script>addEventListener('scroll',()=>parent.postMessage({scrolled:scrollY>2},'*'))</script>"></iframe>
+    </div>
+  </ui-shell>
+</div>
+<script type="module">
+  const shell = document.getElementById("edge-shell"), frame = shell.querySelector("iframe");
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow) shell.scrolled = e.data.scrolled; });
+</script>

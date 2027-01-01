@@ -15,7 +15,7 @@ declare module "react" {
       "ui-tabs": Of<UiTabs, { selected?: string; /** Does nothing since 0.2: all tabs look like that now. */ pills?: boolean } & On<"ui-select">>;
       "ui-menu": Of<UiMenu, { for?: string; align?: UiMenu["align"] } & On<"ui-open" | "ui-close">>;
       "ui-panel": Of<UiPanel, { heading?: string; for?: string; align?: UiPanel["align"]; open?: boolean; float?: boolean; flush?: boolean; "close-label"?: string } & On<"ui-open" | "ui-close">>;
-      "ui-shell": Of<UiShell, { folded?: boolean; fold?: UiShell["fold"]; remember?: string } & On<"ui-fold">>;
+      "ui-shell": Of<UiShell, { folded?: boolean; fold?: UiShell["fold"]; flush?: boolean; remember?: string } & On<"ui-fold">>;
       "ui-log": Of<UiLog, { label?: string; "end-label"?: string } & On<"ui-follow">>;
       "ui-composer": Of<UiComposer, { value?: string; busy?: boolean; disabled?: boolean; "send-label"?: string; "stop-label"?: string } & On<"ui-send" | "ui-stop">>;
     }

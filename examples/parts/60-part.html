@@ -1,0 +1,16 @@
+<!--
+Only on one part
+In a page that isn't yours
+`class="ui-tokens"` puts all of the tokens on a part of a page again, so what the page sets for itself stops there, and `data-theme` there makes only that part light or dark. On the element that a shadow root hangs on it does the same for what is in there. Icons and tabs have a small file each, `icon.js` and `tabs.js`, for a page that needs nothing else of `palette.js`.
+-->
+<div class="ui-row" id="parts" style="--ui-accent: #ad4200; --ui-on-accent: #ffffff; --ui-round-button: 4px">
+  <div class="ui-card"><p class="ui-small ui-soft">What the page sets</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+  <div class="ui ui-tokens ui-card"><p class="ui-small ui-soft">A part of its own</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+  <div class="ui ui-tokens ui-card" data-theme="dark"><p class="ui-small ui-soft">And dark</p><div class="ui-row"><button class="ui-button ui-main">Save</button><button class="ui-button">Cancel</button></div></div>
+</div>
+<p class="ui-row gap-above"><button class="ui-button" id="alone-open">A page with only icons and tabs</button></p>
+<div class="gap-above" id="alone-here"></div>
+<script type="module">
+  import { h } from "@phantamorphism/palette";
+  document.getElementById("alone-open").onclick = () => document.getElementById("alone-here").replaceChildren(h("iframe", { class: "inside alone", src: "alone.html", title: "A page with only icons and tabs" }));
+</script>

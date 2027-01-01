@@ -1,6 +1,7 @@
 // The examples, tried in a real browser with a real keyboard.
 //   npx playwright install chromium     once, or CHROME=/path/to/a/chrome
 //   BROWSER=webkit npm test             the same in another one that Playwright has
+//   FIREFOX=/path/to/firefox npm test   the same in the Firefox that people have
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -9,7 +10,7 @@ import { after, before, test } from "node:test";
 import { buildSync } from "esbuild";
 import playwright from "playwright";
 
-const root = path.join(import.meta.dirname, ".."), port = 8781, home = `http://localhost:${port}/dist/examples/`;
+const root = path.join(import.meta.dirname, ".."), port = Number(process.env.PORT ?? 8781), home = `http://localhost:${port}/dist/examples/`;
 let server, browser;
 
 before(async () => {
@@ -18,8 +19,9 @@ before(async () => {
   // For the test with React only.
   buildSync({ entryPoints: [path.join(root, "test/react.tsx")], bundle: true, format: "esm", jsx: "automatic", outfile: path.join(root, "dist/examples/react-test.js"), define: { "process.env.NODE_ENV": '"development"' } });
   fs.writeFileSync(path.join(root, "dist/examples/react-test.html"), `<!doctype html><html lang="en"><title>React</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../palette.css"><body class="ui"><div id="root"></div><script type="module" src="../palette.js"></script><script type="module" src="react-test.js"></script>`);
-  const kind = process.env.BROWSER ?? "chromium";
-  browser = await playwright[kind].launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
+  const { BROWSER, CHROME, FIREFOX } = process.env;
+  if (FIREFOX) browser = await playwright.firefox.launch({ channel: "moz-firefox", executablePath: FIREFOX, firefoxUserPrefs: { "ui.prefersReducedMotion": 1 } }); // there a page can't be told by itself
+  else browser = await playwright[BROWSER ?? "chromium"].launch(CHROME ? { executablePath: CHROME, args: ["--no-sandbox"] } : {});
 });
 after(async () => { await browser?.close(); server?.kill(); for (const f of ["react-test.js", "react-test.html"]) fs.rmSync(path.join(root, "dist/examples", f), { force: true }); });
 
@@ -31,11 +33,14 @@ async function open(t, url = "", options = {}) {
   page.on("console", (m) => { if (["error", "warning"].includes(m.type())) said.push(m.text()); });
   t.after(async () => { await context.close(); assert.deepEqual(said, []); });
   await page.goto(home + url);
-  await page.waitForFunction(() => customElements.get("ui-composer"));
+  await page.waitForFunction(() => customElements.get(location.pathname.endsWith("alone.html") ? "ui-tabs" : "ui-composer"));
   return page;
 }
 /** What has the keyboard, in shadow roots too, by its name. */
 const focused = (page) => page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el.getAttribute("aria-label") ?? (el.textContent.trim() || el.id || el.localName); });
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1, `${a} and ${b}`); // Firefox puts things between two pixels
+/** What only a finger does. Playwright can't play one in the Firefox that people have. */
+const finger = { skip: process.env.FIREFOX ? "no finger here" : false };
 const keys = async (page, ...all) => { for (const k of all) await page.keyboard.press(k); };
 
 const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
@@ -90,12 +95,12 @@ test("menu: stays at its button when the window changes its size", async (t) => 
   await button.click();
   await menu.waitFor();
   const before = await x(button);
-  assert.equal(await x(menu), before);
+  near(await x(menu), before);
   await page.setViewportSize({ width: 600, height: 800 });
   await page.waitForFunction((was) => document.getElementById("doc-more").getBoundingClientRect().x !== was, before);
   await page.waitForTimeout(100);
   assert.ok(await menu.isVisible());
-  assert.equal(await x(menu), await x(button));
+  near(await x(menu), await x(button));
 });
 
 test("menu: letters from before it was closed, or from before an arrow, don't count", async (t) => {
@@ -351,7 +356,7 @@ test("select that explains: with the mouse, and in a form", async (t) => {
   await box.click();
   await row("Only me").waitFor();
   const list = await page.locator("#select .ui-choices").boundingBox(), field = await box.boundingBox();
-  assert.deepEqual([list.x, list.width], [field.x, field.width]);
+  near(list.x, field.x); near(list.width, field.width);
   await box.click(); // the second press closes it
   await row("Only me").waitFor({ state: "hidden" });
   await page.waitForTimeout(100);
@@ -385,7 +390,8 @@ test("panel on a button: opens there, takes the keyboard, and goes when that goe
   await on("by");
   assert.equal(await button.getAttribute("aria-expanded"), "true");
   const [a, b] = [await button.boundingBox(), await panel.boundingBox()];
-  assert.ok(a.x === b.x && b.y > a.y + a.height && b.y < a.y + a.height + 8, JSON.stringify([a, b]));
+  near(a.x, b.x);
+  assert.ok(b.y > a.y + a.height && b.y < a.y + a.height + 8, JSON.stringify([a, b]));
   await keys(page, "Escape");
   await panel.waitFor({ state: "hidden" });
   await on("Filter");
@@ -456,7 +462,7 @@ test("tabs in the head of a panel: they choose among the parts in the panel, whi
   assert.equal(await focused(page), "New");
 });
 
-test("buttons in one: each does its own, and a finger has the whole height", async (t) => {
+test("buttons in one: each does its own, and a finger has the whole height", finger, async (t) => {
   const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), day = page.locator("#day-is");
   await page.getByRole("button", { name: "The day after" }).focus();
   await keys(page, "Enter", "Enter");
@@ -548,7 +554,7 @@ test("tip: comes with the mouse and with the keyboard, goes with Escape, and sta
   await tip.waitFor({ state: "hidden" });
   await page.mouse.move(640, 500);
   await page.getByRole("button", { name: "Search", exact: true }).focus();
-  await keys(page, "Shift+Tab", "Tab");
+  await keys(page, "Tab", "Shift+Tab"); // not the other way round: it is the first thing on the page, and in Firefox the one before it isn't on the page
   await tip.waitFor();
   assert.match(await tip.textContent(), /^Search.*K$/);
   const box = await tip.boundingBox();
@@ -558,7 +564,7 @@ test("tip: comes with the mouse and with the keyboard, goes with Escape, and sta
   await tip.waitFor({ state: "hidden" });
 });
 
-test("on a phone everything that can be pressed is 44 high, and no field makes it zoom in", async (t) => {
+test("on a phone everything that can be pressed is 44 high, and no field makes it zoom in", finger, async (t) => {
   const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const small = await page.evaluate(() => [...document.querySelectorAll(".live :is(.ui-button, .ui-input, .ui-ask, .ui-item, [role=tab])")].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 43.5).map((el) => `${el.textContent.trim() || el.ariaLabel} ${el.getBoundingClientRect().height}`));
   assert.deepEqual(small, []);
@@ -596,6 +602,15 @@ test("shell: a strip still says the names", async (t) => {
   assert.ok(await page.locator("#small-shell").getByRole("link", { name: /Notes/ }).isVisible());
 });
 
+test("shell: in one that is in another, a button folds only its own", async (t) => {
+  const page = await open(t), state = () => page.evaluate(() => [...document.querySelectorAll("ui-shell[remember], #small-shell")].map((el) => [el.dataset.side, el.querySelector("[data-ui-fold]").getAttribute("aria-expanded")].join()));
+  assert.deepEqual(await state(), ["open,true", "open,true"]);
+  await page.locator("#small-shell [data-ui-fold]").click();
+  assert.deepEqual(await state(), ["open,true", "strip,false"]);
+  await page.locator("ui-shell[remember] > .main > header [data-ui-fold]").click();
+  assert.deepEqual(await state(), ["none,false", "strip,false"]);
+});
+
 test("shell on a phone: the side comes over the page, Escape and a choice close it", async (t) => {
   const page = await open(t, "workspace.html", { viewport: { width: 390, height: 780 } }), fold = page.locator("[data-ui-fold]"), side = page.locator("nav#side");
   assert.ok(!(await side.isVisible()));
@@ -613,6 +628,112 @@ test("shell on a phone: the side comes over the page, Escape and a choice close 
   await page.click("#talk");
   const box = await page.locator("#chat").boundingBox();
   assert.deepEqual([box.x, box.width], [0, 390]);
+});
+
+test("shell: flush runs up to the edges, and a page can say that its frame has scrolled", async (t) => {
+  const page = await open(t), shell = page.locator("#edge-shell"), line = () => shell.evaluate((el) => getComputedStyle(el.querySelector(".ui-bar"), "::after").opacity);
+  await shell.scrollIntoViewIfNeeded();
+  const [all, main] = await shell.evaluate((el) => [el, el.shadowRoot.getElementById("main")].map((e) => { const { x, y, width, height } = e.getBoundingClientRect(); return [x, y, width, height].map(Math.round); }));
+  assert.deepEqual(main, all);
+  const other = await page.locator("#small-shell").evaluate((el) => el.shadowRoot.getElementById("main").getBoundingClientRect().top - el.getBoundingClientRect().top);
+  assert.equal(other, 8);
+  assert.equal(await line(), "0");
+  await shell.evaluate((el) => el.querySelector("iframe").contentWindow.scrollTo(0, 200));
+  await page.waitForFunction(() => document.getElementById("edge-shell").scrolled && getComputedStyle(document.querySelector("#edge-shell .ui-bar"), "::after").opacity === "1");
+  await shell.evaluate((el) => el.querySelector("iframe").contentWindow.scrollTo(0, 0));
+  await page.waitForFunction(() => !document.getElementById("edge-shell").hasAttribute("data-scrolled"));
+});
+
+const side = (page) => page.evaluate(() => document.getElementById("edge-shell").dataset.side);
+const becomes = (page, want) => page.waitForFunction((w) => { const el = document.getElementById("edge-shell"); return el.dataset.side === w && el.querySelector("nav").checkVisibility({ visibilityProperty: true }) === (w !== "none"); }, want);
+
+test("shell: a mouse at the edge brings the folded side out, and it goes when the mouse does", async (t) => {
+  const page = await open(t), shell = page.locator("#edge-shell");
+  await page.evaluate(() => { location.hash = "#shell-edge"; }); // where its links lead, so that nothing moves under the mouse
+  const { x, y } = await shell.boundingBox(), main = () => shell.evaluate((el) => el.shadowRoot.getElementById("main").getBoundingClientRect().x);
+  await page.mouse.move(x + 400, y + 100);
+  assert.equal(await side(page), "none");
+  // Only on its way somewhere else.
+  await page.mouse.move(x + 4, y + 100);
+  await page.mouse.move(x + 300, y + 100);
+  await page.waitForTimeout(250);
+  assert.equal(await side(page), "none");
+  await page.mouse.move(x + 4, y + 100);
+  await becomes(page, "peek");
+  assert.equal(await main(), x); // over the main part, which stays where it is
+  await page.waitForTimeout(400);
+  const old = page.locator("#edge-shell").getByRole("link", { name: "Old town" });
+  await old.click();
+  await page.waitForTimeout(400);
+  assert.equal(await side(page), "peek"); // the mouse is still there
+  await page.mouse.move(x + 400, y + 100);
+  await becomes(page, "none");
+  // The button in it keeps it there.
+  await page.mouse.move(x + 4, y + 100);
+  await becomes(page, "peek");
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "Keep the maps open" }).click();
+  await becomes(page, "open");
+  await page.mouse.move(x + 400, y + 100);
+  await page.waitForTimeout(500);
+  assert.equal(await side(page), "open");
+  assert.ok((await main()) > x + 150);
+});
+
+test("shell: the keyboard brings the folded side out from its edge, and Escape or leaving puts it back", async (t) => {
+  const page = await open(t);
+  await page.evaluate(() => { document.getElementById("edge-shell").scrollIntoView(); document.getElementById("edge-shell").shadowRoot.getElementById("edge").focus(); });
+  assert.equal(await focused(page), "Maps");
+  assert.equal(await side(page), "none");
+  await keys(page, "Enter");
+  await becomes(page, "peek");
+  assert.equal(await focused(page), "Harbour");
+  await page.waitForTimeout(400);
+  assert.equal(await side(page), "peek");
+  await keys(page, "Escape");
+  await becomes(page, "none");
+  assert.equal(await page.evaluate(() => document.getElementById("edge-shell").shadowRoot.activeElement?.id), "edge");
+  await keys(page, "Space");
+  await becomes(page, "peek");
+  await keys(page, "Tab");
+  assert.equal(await focused(page), "Old town");
+  await keys(page, "Tab"); // past its end
+  await becomes(page, "none");
+  assert.equal(await focused(page), "Maps");
+  assert.ok(await page.evaluate(() => document.activeElement.hasAttribute("data-ui-fold")));
+});
+
+test("shell: a finger presses the edge or pulls the side out, and a choice or a press elsewhere puts it back", finger, async (t) => {
+  const page = await open(t, "", { viewport: { width: 1100, height: 800 }, hasTouch: true, isMobile: true }), shell = page.locator("#edge-shell");
+  await shell.scrollIntoViewIfNeeded();
+  const { x, y, height } = await shell.boundingBox(), tap = (dx, dy) => page.touchscreen.tap(x + dx, y + dy);
+  await tap(10, height / 2);
+  await becomes(page, "peek");
+  await page.waitForTimeout(500);
+  assert.equal(await side(page), "peek");
+  await tap(500, height / 2);
+  await becomes(page, "none");
+  await page.evaluate(() => { const edge = document.getElementById("edge-shell").shadowRoot.getElementById("edge"), at = (type, clientX) => edge.dispatchEvent(new PointerEvent(type, { pointerType: "touch", clientX, bubbles: true, composed: true })); at("pointerdown", 400); at("pointermove", 405); window.early = document.getElementById("edge-shell").dataset.side; at("pointermove", 430); });
+  assert.equal(await page.evaluate(() => window.early), "none");
+  await becomes(page, "peek");
+  await page.waitForTimeout(400);
+  await shell.getByRole("link", { name: "Old town" }).tap();
+  await becomes(page, "none");
+});
+
+test("shell on a phone: the side can have all of the width, and its own button closes it", async (t) => {
+  const page = await open(t, "", { viewport: { width: 390, height: 780 } }), shell = page.locator("#edge-shell");
+  await shell.scrollIntoViewIfNeeded();
+  const fold = shell.getByRole("button", { name: "Maps", exact: true });
+  await fold.click();
+  await becomes(page, "open");
+  await page.waitForTimeout(400);
+  const widths = await shell.evaluate((el) => [el, el.shadowRoot.getElementById("side")].map((e) => Math.round(e.getBoundingClientRect().width)));
+  assert.equal(widths[1], widths[0]);
+  await shell.getByRole("button", { name: "Keep the maps open" }).click();
+  await becomes(page, "none");
+  assert.equal(await focused(page), "Maps");
+  assert.ok(await page.evaluate(() => document.activeElement.hasAttribute("data-ui-fold")));
 });
 
 test("composer and log: Enter sends, Shift and Enter doesn't, Stop stops, and the log keeps to its end until somebody scrolls up", async (t) => {
@@ -687,6 +808,55 @@ test("inside a shadow root of somebody else, with the page's look", async (t) =>
   });
   assert.equal(color, accent);
   assert.equal(menu, "Item");
+});
+
+test("icons: their lines are as thick as the token says", async (t) => {
+  const page = await open(t);
+  const lines = await page.evaluate(async () => {
+    const { h, icon } = await import("@phantamorphism/palette"), out = [];
+    for (const stroke of [null, "1", "2.5"]) for (const name of ["gear", "more"]) { const el = document.body.appendChild(h("span", { style: stroke ? { "--ui-stroke": stroke } : null }, icon(name))); out.push(parseFloat(getComputedStyle(el.firstChild.shadowRoot.querySelector("path")).strokeWidth).toFixed(1)); el.remove(); }
+    return out;
+  });
+  assert.deepEqual(lines, ["1.7", "2.6", "1.0", "1.9", "2.5", "3.4"]);
+});
+
+test("icons and tabs work in a page that loads only them", async (t) => {
+  const page = await open(t, "alone.html");
+  assert.deepEqual(await page.evaluate(() => ["ui-icon", "ui-tabs", "ui-menu", "ui-shell"].map((n) => !!customElements.get(n))), [true, true, false, false]);
+  await page.getByRole("tab", { name: "Stalls" }).focus();
+  await keys(page, "ArrowRight");
+  assert.ok(await page.getByText("Two ways out").isVisible());
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll("ui-icon")].every((i) => i.shadowRoot.querySelector("path").getAttribute("d"))));
+  // And the whole of it can come later, without harm.
+  await page.evaluate(() => import("../palette.js"));
+  assert.ok(await page.evaluate(() => !!customElements.get("ui-menu")));
+});
+
+test("the tokens can stand on one part, and in a shadow root, of a page that has none or others", async (t) => {
+  const page = await open(t, "", { colorScheme: "light" });
+  const got = await page.evaluate(async () => {
+    const { h, useStyles } = await import("@phantamorphism/palette"), out = {};
+    const look = (el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.color, s.borderRadius, s.minHeight].join(" "); }, button = () => h("button", { class: "ui-button ui-main" }, "Save");
+    const right = document.body.appendChild(button());
+    out.right = look(right);
+    const dark = document.body.appendChild(h("div", { "data-theme": "dark" }, button()));
+    out.dark = look(dark.firstChild);
+    const inside = (props) => { const host = h("div", props), root = host.attachShadow({ mode: "open" }); useStyles(root); root.append(button()); return host; };
+    const all = h("div", { style: { "--ui-accent": "#ff0000", "--ui-round-button": "1px" } }, button(), h("div", { class: "ui-tokens" }, button()), h("div", { class: "ui-tokens", "data-theme": "dark" }, button()), inside({}), inside({ class: "ui-tokens" }), inside({ class: "ui-tokens", "data-theme": "dark" }));
+    document.body.append(all);
+    const read = () => [...all.children].map((el) => look(el.matches("button") ? el : el.shadowRoot?.querySelector("button") ?? el.firstChild));
+    out.others = read();
+    for (const el of document.querySelectorAll("link[rel=stylesheet]")) el.remove();
+    all.removeAttribute("style");
+    out.none = [getComputedStyle(all).getPropertyValue("--ui-accent"), ...read().slice(3)];
+    return out;
+  });
+  assert.notEqual(got.right, got.dark);
+  assert.notEqual(got.others[0], got.right);
+  assert.deepEqual(got.others, [got.others[0], got.right, got.dark, got.others[0], got.right, got.dark]);
+  assert.equal(got.none[0], "");
+  assert.notEqual(got.none[1], got.right);
+  assert.deepEqual(got.none.slice(2), [got.right, got.dark]);
 });
 
 test("a part of the page can be dark while the rest is light", async (t) => {
