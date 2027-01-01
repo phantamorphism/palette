@@ -47,7 +47,7 @@ for (const look of ["", "artifacts", "cell", "system-models"]) for (const colorS
     await page.evaluate((l) => localStorage.setItem("examples:look", l), look);
     await page.reload();
     await page.waitForLoadState("load");
-    if (url) await page.click("#talk"); else await page.evaluate(() => { for (const d of document.querySelectorAll("details")) d.open = true; });
+    if (url) await page.click("#talk"); else if (!look) { await page.click("#filter"); await page.evaluate(() => document.querySelector("ui-select").show()); } if (!url) await page.evaluate(() => { for (const d of document.querySelectorAll("details")) d.open = true; });
     await page.evaluate(axe);
     const found = await page.evaluate(async () => (await axe.run(document, { rules: { "page-has-heading-one": { enabled: true } } })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} (${n.any[0]?.message ?? ""})`).join("; ")}`));
     assert.deepEqual(found, [], url);
@@ -281,7 +281,7 @@ test("what is hidden doesn't show, in every example", async (t) => {
     const all = document.body.appendChild(document.createElement("div"));
     all.append(...[...document.querySelectorAll(".live > :not(script)")].map((el) => el.cloneNode(true)));
     for (const el of all.querySelectorAll("*")) el.hidden = true;
-    return [...all.querySelectorAll(":not(svg *, .icons, .icons *)")].filter((el) => getComputedStyle(el).display !== "none").map((el) => `${el.localName}.${el.className} in ${el.parentElement.localName}.${el.parentElement.className}`);
+    return [...all.querySelectorAll(":not(svg, svg *, .icons, .icons *)")].filter((el) => getComputedStyle(el).display !== "none").map((el) => `${el.localName}.${el.className} in ${el.parentElement.localName}.${el.parentElement.className}`);
   });
   assert.deepEqual([...new Set(shows)], []);
 });
@@ -322,6 +322,224 @@ test("find: an answer that comes late doesn't replace a newer one", async (t) =>
   await page.getByRole("option", { name: "for ab" }).waitFor();
   await page.waitForTimeout(400);
   assert.deepEqual(await page.locator(".ui-find [role=option]").allTextContents(), ["for ab"]);
+});
+
+test("select that explains: the keyboard opens it, moves and chooses, and the select says so", async (t) => {
+  const page = await open(t), select = page.locator("#access"), rows = page.locator("#select [role=option]");
+  await page.evaluate(() => { const s = document.getElementById("access"); window.said = []; for (const type of ["input", "change"]) s.addEventListener(type, () => window.said.push(`${type} ${s.value}`)); });
+  await select.focus();
+  await keys(page, "ArrowDown");
+  await page.getByRole("listbox", { name: "Who can open it" }).waitFor();
+  assert.equal(await focused(page), "People I addYou choose them by name, and can take them out again.");
+  assert.deepEqual(await rows.evaluateAll((all) => all.map((el) => el.getAttribute("aria-selected"))), ["false", "true", "false", "false"]);
+  await keys(page, "ArrowDown", "ArrowDown"); // past the one that is off, round to the first
+  assert.match(await focused(page), /^Only me/);
+  await keys(page, "e");
+  assert.match(await focused(page), /^Everybody in the team/);
+  await keys(page, "Escape");
+  await rows.first().waitFor({ state: "hidden" });
+  assert.equal(await select.inputValue(), "named");
+  assert.equal(await select.evaluate((el) => el === document.activeElement), true);
+  await keys(page, "Enter", "Home", "Enter");
+  assert.equal(await select.inputValue(), "me");
+  assert.equal(await select.evaluate((el) => el === document.activeElement), true);
+  await keys(page, " ", "End", "Tab"); // as a browser's own: it takes the one that it is on, and goes on
+  assert.equal(await select.inputValue(), "team");
+  assert.equal(await select.evaluate((el) => el === document.activeElement), false);
+  assert.deepEqual(await page.evaluate(() => window.said), ["input me", "change me", "input team", "change team"]);
+});
+
+test("select that explains: with the mouse, and in a form", async (t) => {
+  const page = await open(t, "", { reducedMotion: "reduce" }), box = page.locator("#select ui-select"), row = (name) => page.locator("#select [role=option]", { hasText: name });
+  await box.click();
+  await row("Only me").waitFor();
+  const list = await page.locator("#select .ui-choices").boundingBox(), field = await box.boundingBox();
+  assert.deepEqual([list.x, list.width], [field.x, field.width]);
+  await box.click(); // the second press closes it
+  await row("Only me").waitFor({ state: "hidden" });
+  await page.waitForTimeout(100);
+  assert.equal(await row("Only me").isVisible(), false);
+  await box.click();
+  await row("Anybody with the link").click({ force: true }); // it is off
+  assert.ok(await row("Only me").isVisible());
+  await row("Everybody in the team").click();
+  const said = await page.evaluate(async () => {
+    const { h } = await import("@phantamorphism/palette"), out = [], wait = () => new Promise((r) => setTimeout(r, 60));
+    const select = document.getElementById("access"), form = h("form", {}, select.closest("ui-field").cloneNode(true)), own = form.querySelector("select");
+    document.querySelector(".scroll").append(form);
+    own.value = select.value;
+    out.push(new FormData(form).get("access"));
+    form.reset(); out.push(own.value);
+    own.disabled = true; own.parentElement.click(); await wait(); out.push(own.parentElement.open);
+    own.disabled = false; own.append(h("optgroup", { label: "Later" }, h("option", { value: "x", "data-ui-note": "<b>text</b>" }, "New"))); // what changed is there the next time
+    own.parentElement.show(); await wait(); out.push(own.parentElement.open, own.parentElement.shadowRoot.querySelector("[role=group] small").textContent);
+    form.remove();
+    return out;
+  });
+  assert.deepEqual(said, ["team", "named", false, true, "<b>text</b>"]);
+});
+
+test("panel on a button: opens there, takes the keyboard, and goes when that goes on", async (t) => {
+  const page = await open(t, "", { reducedMotion: "reduce" }), button = page.locator("#filter"), panel = page.locator("ui-panel[for=filter]"), on = (name) => page.waitForFunction((n) => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return (el.name || el.ariaLabel || el.textContent.trim()) === n; }, name);
+  assert.deepEqual([await button.getAttribute("aria-haspopup"), await button.getAttribute("aria-expanded")], ["dialog", "false"]);
+  await button.focus();
+  await keys(page, "Enter");
+  await page.getByRole("dialog", { name: "Filter" }).waitFor();
+  await on("by");
+  assert.equal(await button.getAttribute("aria-expanded"), "true");
+  const [a, b] = [await button.boundingBox(), await panel.boundingBox()];
+  assert.ok(a.x === b.x && b.y > a.y + a.height && b.y < a.y + a.height + 8, JSON.stringify([a, b]));
+  await keys(page, "Escape");
+  await panel.waitFor({ state: "hidden" });
+  await on("Filter");
+  await keys(page, "Enter");
+  await on("by");
+  await keys(page, "Tab", "Tab");
+  assert.ok(await panel.isVisible());
+  await page.locator("#saved").focus();
+  await panel.waitFor({ state: "hidden" });
+  assert.equal(await focused(page), "Saved"); // it doesn't pull the keyboard back
+  await button.click(); await panel.waitFor();
+  await button.click(); await panel.waitFor({ state: "hidden" });
+  await button.click(); await panel.waitFor();
+  await page.mouse.click(1200, 700);
+  await panel.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => document.querySelector("ui-panel[for=filter]").open), false);
+  await page.click("#saved");
+  await page.getByRole("dialog", { name: "Saved" }).waitFor(); // without a heading it is called what its button says
+  assert.equal(await page.locator("ui-panel[for=saved]").getByRole("button").count(), 0);
+});
+
+test("panel on a button: says when it opens and closes, and what is in it can open something of its own", async (t) => {
+  const page = await open(t);
+  const said = await page.evaluate(async () => {
+    const { h } = await import("@phantamorphism/palette"), out = [], wait = () => new Promise((r) => setTimeout(r, 60));
+    const button = h("button", { id: "own" }, "Own"), panel = h("ui-panel", { for: "own", heading: "Own" }, h("button", { id: "deep" }, "More"), h("ui-menu", { for: "deep" }, h("button", {}, "Item")), h("ui-select", {}, h("select", { class: "ui-input", "aria-label": "Which" }, h("option", { "data-ui-note": "First" }, "One"))));
+    for (const type of ["ui-open", "ui-close"]) panel.addEventListener(type, (e) => { if (e.target === panel) out.push(type); });
+    document.body.append(button, panel);
+    await wait();
+    button.click(); await wait(); button.click(); await wait();
+    panel.open = true; await wait(); out.push(panel.matches(":popover-open"), panel.contains(document.activeElement)); panel.open = false; await wait();
+    panel.show(); await wait();
+    panel.querySelector("ui-select").show(); await wait(); out.push(panel.open);
+    // One that gets its button later, and one that is open from the start.
+    const later = h("ui-panel", { heading: "Later" }), first = h("ui-panel", { for: "own-3", open: true }, "First"), two = h("button", { id: "own-2" }, "Two");
+    document.body.append(later, first); later.for = "own-2"; await wait(); document.body.append(two); await wait();
+    out.push(first.matches(":popover-open")); two.click(); await wait(); out.push(later.matches(":popover-open") && two.getAttribute("aria-expanded"));
+    later.remove(); first.remove(); two.remove(); panel.querySelector("ui-select").control.focus(); panel.show(); panel.querySelector("ui-select").show(); await wait();
+    return out;
+  });
+  assert.deepEqual(said, ["ui-open", "ui-close", "ui-open", true, false, "ui-close", "ui-open", true, "ui-close", true, "true", "ui-open"]);
+  const panel = page.locator("ui-panel[for=own]");
+  await keys(page, "Escape");
+  assert.ok(await panel.isVisible());
+  await page.click("#deep");
+  await page.waitForFunction(() => document.activeElement.textContent === "Item");
+  await keys(page, "Escape");
+  await page.waitForFunction(() => document.activeElement.id === "deep");
+  assert.ok(await panel.isVisible());
+  await keys(page, "Escape");
+  await panel.waitFor({ state: "hidden" });
+});
+
+test("tabs in the head of a panel: they choose among the parts in the panel, which is still called by its heading", async (t) => {
+  const page = await open(t), panel = page.getByRole("region", { name: "About the launch plan" }), tab = (name) => panel.getByRole("tab", { name });
+  assert.ok(await panel.getByText("4 min ago, by Ada").isVisible());
+  await tab("Details").focus();
+  await keys(page, "ArrowRight");
+  assert.equal(await focused(page), "Versions");
+  assert.ok(await panel.getByRole("tabpanel", { name: "Versions" }).isVisible());
+  assert.equal(await panel.getByText("4 min ago, by Ada").isVisible(), false);
+  const row = await panel.evaluate((el) => [el.querySelector("[role=tablist]"), el.shadowRoot.querySelector("button")].map((e) => { const r = e.getBoundingClientRect(); return r.y + r.height / 2; }));
+  assert.ok(Math.abs(row[0] - row[1]) < 1, String(row));
+  await panel.evaluate((el) => { el.append(Object.assign(document.createElement("div"), { textContent: "New ones" })); el.lastChild.dataset.tab = "new"; const b = el.querySelector("[role=tablist]").appendChild(document.createElement("button")); b.value = "new"; b.textContent = "New"; });
+  await keys(page, "End");
+  assert.ok(await panel.getByRole("tabpanel", { name: "New" }).isVisible());
+  await panel.evaluate((el) => { el.close(); el.show(); });
+  assert.equal(await focused(page), "New");
+});
+
+test("buttons in one: each does its own, and a finger has the whole height", async (t) => {
+  const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), day = page.locator("#day-is");
+  await page.getByRole("button", { name: "The day after" }).focus();
+  await keys(page, "Enter", "Enter");
+  assert.equal(await day.textContent(), "in 2 days");
+  await keys(page, "Shift+Tab", "Enter");
+  assert.equal(await day.textContent(), "today");
+  const sizes = page.locator("#shown").getByRole("button", { name: "Sizes" });
+  await sizes.tap();
+  assert.equal(await page.locator("#shown [aria-pressed=true]").count(), 3);
+  const reach = await page.evaluate(() => [...document.querySelectorAll(".ui-segmented > button, .ui-tools > button")].map((b) => { b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; let n = 0; for (let d = -30; d <= 30; d += .5) if (document.elementFromPoint(x, y + d) === b || b.contains(document.elementFromPoint(x, y + d))) n += .5; return [n, r.width]; }));
+  assert.ok(reach.every(([high, wide]) => high >= 43.5 && wide >= 43.5), JSON.stringify(reach));
+});
+
+test("tools over a drawing: in the middle at its foot, and on a narrow page they can be pushed sideways", async (t) => {
+  const page = await open(t), tools = page.getByRole("group", { name: "Drawing" }), middle = async (l) => { const b = await l.boundingBox(); return b.x + b.width / 2; };
+  assert.ok(Math.abs((await middle(tools)) - (await middle(page.locator(".drawing")))) < 1);
+  await tools.getByRole("button", { name: "Comment" }).focus();
+  await keys(page, " ");
+  assert.deepEqual(await tools.locator("[aria-pressed=true]").evaluateAll((all) => all.map((b) => b.ariaLabel)), ["Comment"]);
+  const fits = await tools.evaluate((el) => { el.parentElement.style.width = "150px"; el.lastElementChild.focus(); const a = el.getBoundingClientRect(), b = el.parentElement.getBoundingClientRect(), last = el.lastElementChild.getBoundingClientRect(); return [a.x >= b.x && a.right <= b.right, el.scrollWidth > el.clientWidth, last.right <= a.right + 1]; });
+  assert.deepEqual(fits, [true, true, true]);
+});
+
+test("find: more comes as the end comes near, with the arrows and the wheel, until there is no more", async (t) => {
+  const page = await open(t), rows = page.locator(".ui-find [role=option]"), count = (n) => page.waitForFunction((n) => document.querySelectorAll(".ui-find [role=option]").length === n, n);
+  await page.evaluate(async () => {
+    const { find } = await import("@phantamorphism/palette"), part = (typed, from) => Array.from({ length: Math.max(0, Math.min(20, 50 - from)) }, (_, i) => ({ name: `${typed || "row"} ${from + i + 1}` }));
+    window.asked = [];
+    find({ hint: "Long", list: (typed) => part(typed, 0), more: async (typed, rows) => { window.asked.push(`${typed} ${rows.length}`); await new Promise((r) => setTimeout(r, typed === "a" ? 200 : 20)); if (window.fail) { window.fail = false; throw new Error("Not now"); } return rows.length === 20 ? ["Later", ...part(typed, 20)] : part(typed, rows.length); } }).then((row) => { window.chosen = row; });
+  });
+  await count(20);
+  assert.deepEqual(await page.evaluate(() => window.asked), []); // nobody has gone near the end
+  for (let i = 0; i < 24; i++) { await keys(page, "ArrowDown"); await page.waitForTimeout(8); }
+  await count(40);
+  assert.equal(await page.locator(".ui-find .ui-label").textContent(), "Later");
+  assert.match(await page.locator(".ui-find [aria-selected=true]").textContent(), /^row 2\d$/); // it stayed where it was
+  await rows.last().hover();
+  await page.mouse.wheel(0, 4000);
+  await count(50);
+  await page.mouse.wheel(0, 4000);
+  await page.waitForFunction(() => window.asked.length === 3 && document.querySelector(".ui-find [role=listbox]").ariaBusy === "false");
+  await page.mouse.wheel(0, -300); await page.mouse.wheel(0, 4000);
+  await page.waitForTimeout(80);
+  assert.deepEqual(await page.evaluate(() => window.asked), [" 20", " 40", " 50"]); // the empty answer ended it
+  await keys(page, "a");
+  await page.getByRole("option", { name: "a 1", exact: true }).waitFor();
+  await page.evaluate(() => { const l = document.querySelector(".ui-find [role=listbox]"); l.scrollTop = l.scrollHeight; });
+  await page.waitForFunction(() => window.asked.at(-1) === "a 20");
+  await keys(page, "b"); // what was on its way is not for this
+  await page.getByRole("option", { name: "ab 1", exact: true }).waitFor();
+  await page.waitForTimeout(300);
+  assert.equal((await rows.allTextContents()).every((name) => name.startsWith("ab ")), true);
+  await keys(page, "Enter");
+  await page.waitForFunction(() => window.chosen?.name === "ab 1");
+});
+
+test("find: when more can't be had, the next scroll asks again", async (t) => {
+  const page = await open(t);
+  const counts = await page.evaluate(async () => {
+    const { find } = await import("@phantamorphism/palette"), part = (n) => Array.from({ length: n }, (_, i) => ({ name: `Row ${i}` })), wait = () => new Promise((r) => setTimeout(r, 120)), out = [];
+    let fails = 1;
+    addEventListener("unhandledrejection", (e) => { e.preventDefault(); out.push(e.reason.message); });
+    find({ hint: "Long", list: () => part(20), more: async (typed, rows) => { if (fails-- > 0) throw new Error("Not now"); return rows.length < 30 ? part(10) : []; } });
+    await wait();
+    const box = document.querySelector(".ui-find [role=listbox]");
+    for (const top of [1e4, 0, 1e4]) { box.scrollTop = top; await wait(); out.push(box.querySelectorAll("[role=option]").length); }
+    return out;
+  });
+  assert.deepEqual(counts, ["Not now", 20, 20, 30]);
+});
+
+test("a face takes the color that it is given, and its own again without it", async (t) => {
+  const page = await open(t);
+  const [same, given, back] = await page.evaluate(async () => {
+    const { h } = await import("@phantamorphism/palette"), face = document.body.appendChild(h("ui-avatar", { name: "Ada" })), color = () => getComputedStyle(face.shadowRoot.querySelector("span")).color, was = color();
+    face.color = "rgb(1, 2, 3)"; const given = color();
+    face.removeAttribute("color");
+    return [was !== given, given, color() === was];
+  });
+  assert.deepEqual([same, given, back], [true, "rgb(1, 2, 3)", true]);
 });
 
 test("tip: comes with the mouse and with the keyboard, goes with Escape, and stays inside the window", async (t) => {
@@ -673,6 +891,13 @@ test("React draws it, changes it and hears it", async (t) => {
   await page.locator(".ui-mine", { hasText: "Hello" }).waitFor();
   await page.getByRole("button", { name: "Stop" }).click();
   await page.getByRole("button", { name: "Send" }).waitFor();
+  await page.getByRole("combobox", { name: "Who" }).focus();
+  await keys(page, "Enter", "ArrowDown", "Enter");
+  await page.locator("#who", { hasText: "all" }).waitFor();
+  await page.click("#facts");
+  await page.getByText("Two drafts").waitFor();
+  await page.click("#facts");
+  await page.getByText("Two drafts").waitFor({ state: "hidden" });
   await page.click("#actions");
   await page.getByRole("menuitem", { name: "One less" }).click();
   await page.getByText("The third").waitFor({ state: "detached" });

@@ -28,7 +28,7 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 
 ### Only icons, or only tabs
 
-`icon.js` and `tabs.js` are those two elements alone, 10 and 7 kB in place of 95, for a drawing in a frame or another page that needs nothing else. `icon.js` gives `icon()`, `iconNames()` and `defineIcons()`, and works without `palette.css` too. Tabs need it for their looks. Where `palette.js` is loaded, both are in it already.
+`icon.js` and `tabs.js` are those two elements alone, 10 and 7 kB in place of 112, for a drawing in a frame or another page that needs nothing else. `icon.js` gives `icon()`, `iconNames()` and `defineIcons()`, and works without `palette.css` too. Tabs need it for their looks. Where `palette.js` is loaded, both are in it already.
 
 ```html
 <script type="module" src="icon.js"></script>
@@ -40,7 +40,7 @@ With a bundler: `import { icon } from "@phantamorphism/palette/icon.js"` and `im
 ## Rules
 
 - Put `class="ui"` on `<body>`, or around the part of a page that uses the library. It sets the font, the color and the ground.
-- Where HTML has the thing, use it, with a class: `<button class="ui-button">`, `<input class="ui-input">`, `<dialog>`, `<details>`. An element that starts with `ui-` is there only where a browser lacks the behavior.
+- Where HTML has the thing, use it, with a class: `<button class="ui-button">`, `<input class="ui-input">`, `<select class="ui-input">`, `<dialog>`, `<details>`. An element that starts with `ui-` is there only where a browser lacks the behavior.
 - Classes and elements start with `ui-`, tokens with `--ui-`, and so do events: `ui-send`, `ui-select`, `ui-open`, `ui-close`, `ui-stop`, `ui-fold`, `ui-follow`. What an event says is in `event.detail`.
 - No color, size or font of your own where a token says the same.
 - Say what a thing is in ARIA and it looks that way: `aria-current` on the open row, `aria-pressed` on a button that stays down, `aria-busy` on one that works.

@@ -105,9 +105,9 @@
 body.ui { margin: 0 }
 :where(.ui) ::selection { background: color-mix(in srgb, var(--ui-focus) 24%, transparent) }
 :where(.ui, .ui *, [class*="ui-"], [class*="ui-"] *) { box-sizing: border-box }
-[class*="ui-"][hidden], :is(ui-field, ui-tabs)[hidden], ui-shell [hidden] { display: none }
+[class*="ui-"][hidden], :is(ui-field, ui-tabs, ui-select)[hidden], ui-shell [hidden] { display: none }
 /* These lay out what has no class of its own, and hidden still means hidden there. */
-:is(ui-menu, ui-composer, .ui-check, .ui-segmented, .ui-item-text, .ui-message, .ui-dialog) [hidden], .ui-card [hidden][hidden] { display: none }
+:is(ui-menu, ui-composer, .ui-check, .ui-segmented, .ui-tools, .ui-item-text, .ui-message, .ui-dialog) [hidden], .ui-card [hidden][hidden] { display: none }
 :where(.ui, [class*="ui-"]) :focus-visible, [class*="ui-"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px }
 /* Read out and not shown. */
 .ui-unseen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
@@ -184,6 +184,13 @@ select.ui-input { appearance: none; -webkit-appearance: none; width: auto; max-w
   background-image: linear-gradient(45deg, transparent 50%, var(--ui-soft) 50%), linear-gradient(-45deg, transparent 50%, var(--ui-soft) 50%); background-size: 4px 4px; background-repeat: no-repeat; background-position: right 15px top calc(50% + 1px), right 11px top calc(50% + 1px) }
 select.ui-input option { background: var(--ui-field); color: var(--ui-text) }
 select.ui-input:dir(rtl) { background-position: left 11px top calc(50% + 1px), left 15px top calc(50% + 1px) }
+/* Its choices, when each has something to say under its name: see ui-select. */
+.ui-choices:not(:popover-open) { display: none } ui-field > ui-select { display: block } ui-field > ui-select > select.ui-input { width: 100% } .ui-bar > ui-select > .ui-input { font-size: var(--ui-size-text); border-radius: var(--ui-round-button) }
+.ui-choices { position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(24em, calc(100vw - 16px)); padding: 4px; border: 0; border-radius: calc(var(--ui-round-small) + 4px); background: var(--ui-field); color: var(--ui-text); box-shadow: var(--ui-shadow); overflow: auto; font: var(--ui-size-text)/1.4 var(--ui-font) } .ui-choices[data-placed] { animation: ui-come var(--ui-time) var(--ui-ease) }
+.ui-choices [role=option] { display: flex; align-items: center; gap: var(--ui-space-3); min-height: calc(var(--ui-size-control) + 2px); padding: 6px 8px; border-radius: var(--ui-round-small); cursor: pointer; outline: 0 } .ui-choices [role=option]:is(:hover, :focus) { background: var(--ui-hover) } .ui-choices [role=option]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px }
+.ui-choices [role=option] > span { flex: 1; min-width: 0; font-weight: var(--ui-weight-control); overflow-wrap: anywhere } .ui-choices small { display: block; margin-top: 1px; color: var(--ui-soft); font-size: var(--ui-size-small); font-weight: 400; text-wrap: pretty }
+.ui-choices [role=option]::after { content: ""; flex: none; width: 9px; height: 5px; margin: -4px 3px 0 0; transform: rotate(-45deg) } .ui-choices [aria-selected=true]::after { border: solid currentColor; border-width: 0 0 1.5px 1.5px } .ui-choices [aria-disabled=true] { opacity: .45; cursor: default }
+.ui-choices [role=group]::before { content: attr(aria-label); display: block; padding: 6px 8px 4px; color: var(--ui-faint); font-size: var(--ui-size-small) }
 input[type=search].ui-input { appearance: none; -webkit-appearance: none } .ui-input.ui-mono { font-family: var(--ui-mono) } .ui-bar > .ui-input { font-size: var(--ui-size-text); border-radius: var(--ui-round-button) }
 ui-field { display: grid; gap: 5px; min-width: 0; align-content: start }
 ui-field > label { font-weight: var(--ui-weight-control); font-size: var(--ui-size-text) } ui-field > small { color: var(--ui-faint); font-size: var(--ui-size-small) } ui-field > select.ui-input { width: 100% }
@@ -198,6 +205,16 @@ ui-field > [data-ui-error] { margin: 0; color: var(--ui-bad); font-size: var(--u
 .ui-segmented > label { position: relative; display: grid; place-items: center; min-height: calc(var(--ui-size-control) - 2px); padding: 0 12px; border-radius: var(--ui-round-button); color: var(--ui-text); font-weight: var(--ui-weight-control); cursor: pointer; white-space: nowrap }
 .ui-segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
 .ui-segmented > label:has(:checked) { background: var(--ui-field); box-shadow: 0 0 0 1px var(--ui-edge) } .ui-segmented > label:has(:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: 1px }
+/* The same with buttons in it: each does something, and more than one can stay down. */
+.ui-segmented > button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: calc(var(--ui-size-control) - 2px); margin: 0; padding: 0 12px; border: 0; border-radius: var(--ui-round-button); background: none; color: var(--ui-text); font: var(--ui-weight-control) var(--ui-size-text)/1.25 var(--ui-font); white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--ui-time) }
+.ui-segmented > button.ui-only { width: calc(var(--ui-size-control) + 4px); padding: 0 } .ui-segmented > button:hover { background: var(--ui-hover) } .ui-segmented > button:active { background: var(--ui-picked) } .ui-segmented > button:disabled { background: none; color: var(--ui-mark); cursor: default }
+.ui-segmented > button[aria-pressed=true] { background: var(--ui-field); box-shadow: 0 0 0 1px var(--ui-edge) }
+.ui-segmented > button::after { content: ""; position: absolute; inset: -2px 0 } /* a finger has the whole height */
+.ui-segmented > button + button { margin-inline-start: 1px } .ui-segmented > button + button::before { content: ""; position: absolute; inset: 7px auto 7px -1px; width: 1px; background: var(--ui-line) } .ui-segmented > :is(button[aria-pressed=true], button:not(:disabled):hover)::before, .ui-segmented > :is(button[aria-pressed=true], button:not(:disabled):hover) + button::before { opacity: 0 }
+
+/* Buttons that float over what they work on: a drawing, a map, a picture. Where they lie is the page's. */
+.ui-tools { display: flex; align-items: center; gap: 2px; width: fit-content; max-width: calc(100% - 16px); padding: 4px; border-radius: calc(var(--ui-round-button) + 4px); background: var(--ui-field); color: var(--ui-text); box-shadow: var(--ui-shadow); font: var(--ui-size-text)/1.25 var(--ui-font); overflow-x: auto; scrollbar-width: none }
+.ui-tools > hr { flex: none; align-self: stretch; width: 1px; margin: 5px 4px; border: 0; background: var(--ui-line) } .ui-tools > .ui-button:focus-visible { outline-offset: -2px }
 
 /* ---- Rows to pick from ---- */
 .ui-list { margin: 0; padding: 0; list-style: none }
@@ -245,7 +262,7 @@ ui-menu [role=group][aria-label]::before { content: attr(aria-label); display: b
 .ui-find > label { display: flex; align-items: center; flex: none; padding-inline-start: 18px; border-bottom: 1px solid var(--ui-line) } .ui-find > label > ui-icon { color: var(--ui-mark) }
 .ui-find input { flex: 1; min-width: 0; height: 52px; padding: 0 18px 0 11px; border: 0; outline: 0; background: none; color: inherit; font: 16px/1.4 var(--ui-font); letter-spacing: -.01em } .ui-find input::placeholder { color: var(--ui-faint); opacity: 1 }
 .ui-find > [role=listbox] { overflow: auto; padding: 6px } .ui-find .ui-label { padding: 8px 12px 4px } .ui-find .ui-item { min-height: calc(var(--ui-size-control) + 2px); padding: 4px 12px; gap: 10px; font-size: var(--ui-size-read); color: var(--ui-text) } .ui-find .ui-item:hover { background: none }
-.ui-find .ui-item[aria-selected=true] { background: var(--ui-picked) } .ui-find .ui-item[aria-selected=true] small { color: var(--ui-soft) } .ui-find mark { background: none; color: inherit; font-weight: var(--ui-weight-strong) } .ui-find > [role=listbox] > p { margin: 0; padding: 10px 12px 14px; color: var(--ui-soft) }
+.ui-find .ui-item[aria-selected=true] { background: var(--ui-picked) } .ui-find .ui-item[aria-selected=true] small { color: var(--ui-soft) } .ui-find > [aria-busy=true]::after { content: ""; display: block; width: 14px; height: 14px; margin: 10px auto 12px; border: 1.5px solid var(--ui-mark); border-inline-end-color: transparent; border-radius: 50%; animation: ui-turn .8s linear infinite } .ui-find mark { background: none; color: inherit; font-weight: var(--ui-weight-strong) } .ui-find > [role=listbox] > p { margin: 0; padding: 10px 12px 14px; color: var(--ui-soft) }
 
 /* ---- What a drawing is called ---- */
 .ui-tip { position: fixed; inset: auto; margin: 0; max-width: 260px; padding: 4px 8px; border: 0; border-radius: var(--ui-round-small); background: light-dark(var(--ui-text), color-mix(in srgb, var(--ui-text) 16%, var(--ui-field))); color: light-dark(var(--ui-page), var(--ui-text)); font: var(--ui-size-small)/18px var(--ui-font); pointer-events: none } .ui-tip:popover-open { display: flex; align-items: center; gap: 7px; animation: ui-show var(--ui-time) }
@@ -294,10 +311,10 @@ ui-panel:not(:defined), ui-menu:not(:defined) { display: none }
   :root:root, .ui-tokens.ui-tokens, :host(.ui-tokens) { --ui-size-control: var(--ui-size-touch); --ui-size-field: var(--ui-size-touch) } /* twice, so that a look that comes later has no say in it */
   .ui-input, ui-composer > textarea { font-size: max(16px, var(--ui-size-read)) } .ui-toast button { min-width: var(--ui-size-touch); min-height: var(--ui-size-touch) }
 }
-@media (prefers-reduced-motion: reduce) { .ui-button[aria-busy=true]::before, .ui-working::before { animation: none } }
+@media (prefers-reduced-motion: reduce) { .ui-button[aria-busy=true]::before, .ui-working::before, .ui-find > [aria-busy=true]::after { animation: none } }
 /* With colors that the reader has chosen, a fill alone says nothing. */
 @media (forced-colors: active) {
-  .ui-item:is([aria-current]:not([aria-current=false]), [aria-selected=true]), .ui-segmented > label:has(:checked), .ui-button[aria-pressed=true], ui-tabs [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px }
-  ui-menu, .ui-dialog, .ui-toast, .ui-tip, .ui-card { border: 1px solid } .ui-check > input:checked { forced-color-adjust: none }
+  .ui-item:is([aria-current]:not([aria-current=false]), [aria-selected=true]), .ui-segmented > :is(label:has(:checked), [aria-pressed=true]), .ui-choices [role=option]:focus, .ui-button[aria-pressed=true], ui-tabs [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px }
+  ui-menu, .ui-choices, .ui-tools, .ui-dialog, .ui-toast, .ui-tip, .ui-card { border: 1px solid } .ui-check > input:checked { forced-color-adjust: none }
   .ui-dot, .ui-chip::before, .ui-working::before { forced-color-adjust: none }
 }

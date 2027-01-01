@@ -19,6 +19,10 @@ const row = await find({ hint: "Go to", list: async (typed) => ["Documents", { n
 const id: number | undefined = row?.id;
 // @ts-expect-error: a row has a name
 await find({ hint: "Go to", list: () => [{ note: "Plans" }] });
+await find({ hint: "Go to", list: () => [{ name: "One", id: 1 }], more: async (typed, rows) => rows.length < 9 ? ["Later", { name: typed, id: rows[0]!.id + 1 }] : [] });
+h("ui-panel", { for: "filter" }).button = document.createElement("button");
+h("ui-select", {}, h("select", { class: "ui-input" })).control?.value.trim();
+h("ui-avatar", { name: "Ada" }).color = "var(--ui-who-3)";
 const color: string = colorOf("Ada");
 useStyles(document.createElement("div").attachShadow({ mode: "open" }));
 const tabs: UiTabs | null = document.querySelector("ui-tabs");

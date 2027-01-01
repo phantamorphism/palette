@@ -1,0 +1,18 @@
+<!--
+Find in a long list
+Doing something
+When there are more rows than anybody wants at once, `list` gives the first ones, and `more` gets what was typed and the rows so far, and gives the ones after those. It is asked when the end comes near, with the wheel, a finger or the arrows. An empty answer means that this was all.
+-->
+<button class="ui-button" id="find-long"><ui-icon name="history"></ui-icon>Find a version</button>
+<p class="ui-soft" id="found-long" role="status">Nothing chosen yet.</p>
+<script type="module">
+  import { find } from "@phantamorphism/palette";
+  const who = ["Ada", "Sam", "Claude"], did = ["Shorter intro", "New budget", "Date of the market", "Names of the shops", "A word less", "Order of the parts"];
+  const versions = Array.from({ length: 140 }, (_, i) => ({ name: `${140 - i}. ${did[(i * 5) % 6]}`, icon: "page", note: who[(i * 7) % 3] }));
+  // As a server would: twenty at a time, and a moment later.
+  const ask = async (typed, from) => { await new Promise((done) => setTimeout(done, 350)); return versions.filter((v) => v.name.toLowerCase().includes(typed.toLowerCase())).slice(from, from + 20); };
+  document.getElementById("find-long").onclick = async () => {
+    const row = await find({ hint: "Find a version", list: (typed) => ask(typed, 0), more: (typed, rows) => ask(typed, rows.length) });
+    document.getElementById("found-long").textContent = row ? `Chose “${row.name}”.` : "Closed without choosing.";
+  };
+</script>

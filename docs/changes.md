@@ -1,6 +1,6 @@
 # What changed
 
-## Next
+## 0.2.4
 
 Additions that projects asked for. Nothing looks or works differently, and no name went.
 
@@ -17,6 +17,20 @@ Additions that projects asked for. Nothing looks or works differently, and no na
 | `scrolled` on `ui-shell` | `data-scrolled` as a property, to set when what scrolls is in a frame |
 
 And one mistake: in a `ui-shell` that lies in another, a button with `data-ui-fold` folded both. It folds its own now.
+
+## 0.2.3
+
+New pieces that projects asked for. Nothing that was there looks or works differently, and no name went.
+
+| New | |
+|---|---|
+| `<ui-select>` around a `select`, `data-ui-note` on an `option` | a select whose choices say more than their name |
+| `for`, `align` and `button` on `<ui-panel>` | a small panel that opens from a button |
+| `slot="tabs"` in a `<ui-panel>` | tabs in its head, in place of the title. Their parts lie in the panel |
+| `<button>` in a `.ui-segmented` | buttons in one, each for something that it does |
+| `.ui-tools` | a few buttons that float over a drawing |
+| `more` for `find()` | the next rows, when the end of the list comes near |
+| `color` on `<ui-avatar>` | a color that somebody chose, in place of the one for the name |
 
 ## 0.2.2
 
