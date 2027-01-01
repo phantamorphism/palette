@@ -1,5 +1,19 @@
 # What changed
 
+## 0.2.3
+
+New pieces that projects asked for. Nothing that was there looks or works differently, and no name went.
+
+| New | |
+|---|---|
+| `<ui-select>` around a `select`, `data-ui-note` on an `option` | a select whose choices say more than their name |
+| `for`, `align` and `button` on `<ui-panel>` | a small panel that opens from a button |
+| `slot="tabs"` in a `<ui-panel>` | tabs in its head, in place of the title. Their parts lie in the panel |
+| `<button>` in a `.ui-segmented` | buttons in one, each for something that it does |
+| `.ui-tools` | a few buttons that float over a drawing |
+| `more` for `find()` | the next rows, when the end of the list comes near |
+| `color` on `<ui-avatar>` | a color that somebody chose, in place of the one for the name |
+
 ## 0.2.2
 
 Mistakes that projects found while using it. Nothing looks different, and no name went.
