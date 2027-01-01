@@ -12,7 +12,8 @@ To use the library, read `dist/llms.txt`. This page is for changing it.
 | `looks/` | Tokens for a project's own look |
 | `examples/parts/` | One file for each piece: a comment with title, group and when to use it, then the example |
 | `types/` | Written by hand |
-| `build.js` | Puts `dist/` together |
+| `app.json`, `cell/` | The examples as an app in Cell. `cell/web.js` names each file it serves |
+| `build.js` | Puts `dist/` and `cell/examples.html` together |
 
 `npm start` builds and shows the examples on port 8780. Change something, start it again and reload.
 
@@ -20,7 +21,7 @@ Before you push, `npm ci`, then `npm run build` and `npm test`. The tests need a
 
 ## Rules
 
-- `dist/palette.css`, `dist/palette.js` and `dist/llms.txt` are committed. Change `src/`, build, and commit both. A test compares them.
+- `dist/palette.css`, `dist/palette.js`, `dist/llms.txt` and `cell/examples.html` are committed. Change `src/`, build, and commit both. A test compares them.
 - No dependencies for whoever uses it. `devDependencies` are only for the tests.
 - The files in `src/` become one script, so no two may use the same name at the top. Imports are one line each, and exports are `export const`, `export function` or a list in `index.js`.
 - A name that goes, or that means something else now, is written down in `docs/changes.md`.
