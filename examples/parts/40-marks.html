@@ -1,7 +1,7 @@
 <!--
 Chip, dot and face
 Showing something
-Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has the sharp corner that its face has. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
+Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has the sharp corner that its face has. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter. Somebody who has picked a color gets it with `color`: best one of the `--ui-who-…` tokens, which can be read in light and dark.
 -->
 <div class="ui-row" id="who">
   <span class="ui-chip ui-bare">Draft</span>
@@ -16,3 +16,7 @@ Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--
     h("span", { class: `ui-chip ui-${kind}`, style: { "--who": colorOf(name) } }, name, h("small", {}, doing))),
     ...["Ada", "Claude", "Sam", "Notes"].map((name, i) => h("ui-avatar", { name, kind: ["person", "agent", "person", "app"][i] })));
 </script>
+<div class="ui-row gap-above" role="group" aria-label="The same name in the colors that there are">
+  <ui-avatar name="Ada" color="var(--ui-who-1)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-2)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-3)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-4)"></ui-avatar>
+  <ui-avatar name="Ada" color="var(--ui-who-5)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-6)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-7)"></ui-avatar><ui-avatar name="Ada" color="var(--ui-who-8)"></ui-avatar>
+</div>
