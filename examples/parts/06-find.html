@@ -1,0 +1,19 @@
+<!--
+Find
+Doing something
+`find()` is a field with the rows that match it: to go somewhere, or to do something. Put it on a button and on a key, mostly Cmd or Ctrl with K. `list` gets what is typed and gives the rows, now or later. A plain string among them is a label. Arrows and Enter choose, Escape closes.
+-->
+<button class="ui-button" id="find-open"><ui-icon name="search"></ui-icon>Search or do something</button>
+<p class="ui-soft" id="found" role="status">Nothing chosen yet.</p>
+<script type="module">
+  import { find } from "@phantamorphism/palette";
+  const documents = [{ name: "Launch plan", icon: "page", note: "Plans" }, { name: "Who does what", icon: "page", note: "Clients" }, { name: "Budget for the spring", icon: "page", note: "Clients" }];
+  const actions = [{ name: "New document", icon: "plus", keys: "N" }, { name: "Show the history", icon: "history", keys: "H" }];
+  document.getElementById("find-open").onclick = async () => {
+    const row = await find({ hint: "Search or do something", list: (typed) => {
+      const ok = (r) => r.name.toLowerCase().includes(typed.toLowerCase()), found = documents.filter(ok), can = actions.filter(ok);
+      return [...(found.length ? ["Documents", ...found] : []), ...(can.length ? ["Actions", ...can] : [])];
+    } });
+    document.getElementById("found").textContent = row ? `Chose “${row.name}”.` : "Closed without choosing.";
+  };
+</script>

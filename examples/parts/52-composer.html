@@ -6,7 +6,7 @@ Where somebody writes a message. Enter sends, Shift and Enter makes a new line, 
 <ui-composer id="write" class="narrow">
   <span slot="about" class="ui-chip ui-bare">About “Budget for the spring”</span>
   <textarea aria-label="Message to Claude" placeholder="What should change?"></textarea>
-  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" title="Attach a file"><ui-icon name="attach"></ui-icon></button>
+  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" data-ui-tip="Attach a file"><ui-icon name="attach"></ui-icon></button>
 </ui-composer>
 <p class="ui-soft" id="sent" role="status">Nothing sent yet.</p>
 <script type="module">

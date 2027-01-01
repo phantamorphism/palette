@@ -2,7 +2,9 @@
 export { colorOf, h, useStyles } from "./base.js";
 export { defineIcons, icon, iconNames } from "./icon.js";
 export { ask } from "./dialog.js";
+export { find } from "./find.js";
 export { toast } from "./toast.js";
+import "./tip.js";
 import "./avatar.js";
 import "./field.js";
 import "./tabs.js";

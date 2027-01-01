@@ -7,8 +7,8 @@ class Avatar extends Base {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    styled(root, `:host{display:inline-grid;flex:none;width:var(--ui-avatar,26px);height:var(--ui-avatar,26px);border-radius:50%;overflow:hidden;user-select:none;-webkit-user-select:none}:host([hidden]){display:none}:host([kind=agent]),:host([kind=app]){border-radius:24%}
-span{display:grid;place-items:center;font:var(--ui-weight-strong,600) calc(var(--ui-avatar,26px)*.46)/1 var(--ui-font,system-ui);color:var(--who);background:color-mix(in srgb,var(--who) 17%,var(--ui-page,Canvas))}img{width:100%;height:100%;object-fit:cover}`);
+    styled(root, `:host{display:inline-grid;flex:none;width:var(--ui-avatar,24px);height:var(--ui-avatar,24px);border-radius:50%;overflow:hidden;user-select:none;-webkit-user-select:none}:host([hidden]){display:none}:host([kind=agent]){border-end-start-radius:8%}:host([kind=app]){border-radius:24%}
+span{display:grid;place-items:center;font:var(--ui-weight-strong,600) calc(var(--ui-avatar,24px)*.48)/1 var(--ui-font,system-ui);color:var(--who);background:color-mix(in srgb,var(--who) 17%,var(--ui-page,Canvas))}img{width:100%;height:100%;object-fit:cover}`);
     this.#face = root;
   }
   connectedCallback() { catchUp(this, "name", "src", "kind"); this.#draw(); }

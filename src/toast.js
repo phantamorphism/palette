@@ -1,5 +1,6 @@
 // A message that goes away by itself. Nothing in it may be the only place where something is said or can be done.
 import { h } from "./base.js";
+import { icon } from "./icon.js";
 
 let region = null;
 /** Over everything, and inside an open dialog, since the browser shuts off all that is outside it. */
@@ -26,7 +27,7 @@ export function toast(text, { tone, action, time = action || tone === "bad" ? 10
   const el = h("div", { class: `ui-toast${tone ? ` ui-is-${tone}` : ""}`, role: tone === "bad" ? "alert" : null, onpointerenter: hold, onpointerleave: wait, onfocusin: hold, onfocusout: wait },
     h("span", {}, text),
     action && h("button", { type: "button", onclick: () => { away(); action.run(); } }, action.label),
-    (action || tone === "bad") && h("button", { type: "button", "aria-label": "Close", onclick: away }, "✕"));
+    (action || tone === "bad") && h("button", { type: "button", "aria-label": "Close", onclick: away }, icon("close")));
   place();
   // A screen reader hears what changes in a region that is there already, so the first one waits for it.
   setTimeout(() => { region.append(el); while (region.childElementCount > 3) region.firstElementChild.remove(); });

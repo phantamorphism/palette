@@ -9,8 +9,8 @@ class Composer extends Base {
     super();
     const root = this.attachShadow({ mode: "open" });
     useStyles(root);
-    styled(root, `*{box-sizing:border-box}:host{display:block;min-width:0}:host([hidden]){display:none}#frame{border:1px solid var(--ui-edge);border-radius:var(--ui-round-card);background:var(--ui-field)}#frame.on{outline:2px solid var(--ui-focus);outline-offset:-1px}
-::slotted([slot=about]){margin:8px 8px 0}#row{display:flex;align-items:center;gap:4px;padding:5px}#row i{flex:1}#row .ui-main{border-radius:calc(var(--ui-round-card) - 4px)}:host([disabled]) #frame{opacity:.55}`);
+    styled(root, `*{box-sizing:border-box}:host{display:block;min-width:0}:host([hidden]){display:none}#frame{border:1px solid var(--ui-edge);border-radius:var(--ui-round-card);background:var(--ui-field);transition:border-color var(--ui-time)}#frame.on{outline:2px solid var(--ui-focus);outline-offset:-1px}
+::slotted([slot=about]){margin:8px 8px 0}#row{display:flex;align-items:center;gap:4px;padding:5px}#row i{flex:1}#row .ui-main{--ui-size-icon:14px}#row .ui-main[aria-disabled=true]{opacity:1;background:var(--ui-picked);border-color:transparent;color:var(--ui-soft)}:host([disabled]) #frame{opacity:.55}`);
     this.#send = h("button", { type: "button", class: "ui-button ui-main ui-only", onclick: () => this.send() }, icon("send"));
     this.#stop = h("button", { type: "button", class: "ui-button ui-main ui-only", hidden: true, onclick: () => { say(this, "ui-stop"); this.input?.focus(); } }, icon("stop"));
     this.#frame = h("div", { id: "frame" }, h("slot", { name: "about" }), h("slot", { onslotchange: () => this.#look() }), h("div", { id: "row" }, h("slot", { name: "tools" }), h("i"), this.#send, this.#stop));

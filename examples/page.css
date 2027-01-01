@@ -5,14 +5,17 @@ body.whole { height: 100dvh; overflow: hidden }
 .scroll { overflow: auto; padding: 0 var(--ui-space-5) 30vh }
 .part { max-width: 760px; margin: 0 auto; padding: var(--ui-space-6) 0 var(--ui-space-4) }
 .part .about { margin: 6px 0 var(--ui-space-4); color: var(--ui-soft); max-width: 68ch } .about code { font-family: var(--ui-mono); font-size: .92em; color: var(--ui-text) }
-.navtitle { margin: var(--ui-space-3) 0 2px; padding: 0 9px }
+.navtitle { margin-top: var(--ui-space-3) }
 .live { padding: var(--ui-space-2) 0 }
 .code { margin-top: var(--ui-space-3); color: var(--ui-soft) } .code summary { width: fit-content; cursor: pointer; font-size: var(--ui-size-small) } .code pre { margin-top: var(--ui-space-2); max-height: 420px; color: var(--ui-text) }
 .narrow { max-width: 420px } .gap-above { margin-top: var(--ui-space-3) } .short { height: 190px; border: 1px solid var(--ui-line); border-radius: var(--ui-round) }
-.frame { height: 260px; border: 1px solid var(--ui-line); border-radius: var(--ui-round-card); overflow: hidden; background: var(--ui-page) }
-.swatch { display: block; width: 30px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px }
+.frame { height: 260px; border-radius: var(--ui-round-card); overflow: hidden; box-shadow: var(--ui-shadow-sheet) }
+.swatch { display: block; width: 30px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-line) }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none } .icons li { display: grid; justify-items: center; gap: 5px } .icons small { color: var(--ui-soft); font-size: var(--ui-size-small) }
-@media (max-width: 560px) { .scroll { padding-inline: var(--ui-space-4) } #talk { width: var(--ui-size-control); padding: 0; font-size: 0 } .doc { padding-inline: 0 !important } }
-.doc { max-width: 680px; margin: 0 auto; padding: var(--ui-space-6) var(--ui-space-5) }
-.doc .ui-head { margin-bottom: var(--ui-space-3) }
-.sidehead { display: flex; align-items: center; gap: var(--ui-space-2); padding: 2px 2px 8px 9px } .find { padding: 0 2px 8px }
+@media (max-width: 560px) { #looks { display: none } .scroll { padding-inline: var(--ui-space-4) } #talk { width: var(--ui-size-control); padding: 0; font-size: 0 } }
+.doc { margin: 0 auto }
+.sidehead { display: flex; align-items: center; gap: 2px; min-height: calc(var(--ui-size-control) + 12px); margin-bottom: var(--ui-space-2); padding: 0 2px 0 8px }
+/* A document: what somebody came to read, so it is larger than what is around it. */
+.doc { --ui-size-read: 16.5px; max-width: 716px; padding: 48px 28px 160px } .doc .ui-head { --ui-size-head: 46px; margin: 0 0 var(--ui-space-4) -1px } .doc .lead { font-size: 1.15em }
+.stage { position: relative } .stage > .ask { position: absolute; z-index: 1; inset: auto 0 0; display: grid; justify-items: center; padding: 48px var(--ui-space-4) var(--ui-space-5); background: linear-gradient(to top, var(--ui-page) 55%, transparent); pointer-events: none } .ask > * { pointer-events: auto } ui-shell:has(#chat[open]) .ask { display: none }
+@media (max-width: 560px) { .doc { padding: 20px 22px 140px !important } .doc .ui-head { --ui-size-head: 36px } }

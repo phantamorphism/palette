@@ -1,9 +1,11 @@
 /* How Cell looks: plain grays, blue, small and close, like the desktop around it. After palette.css. */
 :root {
   --ui-page: light-dark(#ffffff, #1b1c1f); --ui-surface: light-dark(#f4f4f5, #141517); --ui-field: light-dark(#ffffff, #232529);
-  --ui-text: light-dark(#1c1d20, #e8e8ea); --ui-soft: light-dark(#5d5f67, #a4a6af); --ui-line: light-dark(#e2e2e5, #303238); --ui-edge: light-dark(#8a8c95, #74767f);
+  --ui-text: light-dark(#1c1d20, #e8e8ea); --ui-soft: light-dark(#5d5f67, #a4a6af); --ui-faint: light-dark(#5d5f67, #a4a6af); --ui-mark: light-dark(#5d5f67, #a4a6af); --ui-line: light-dark(#e2e2e5, #303238); --ui-edge: light-dark(#8a8c95, #74767f);
   --ui-accent: light-dark(#2558c4, #8bb0ff); --ui-on-accent: light-dark(#ffffff, #10203f); --ui-focus: light-dark(#2558c4, #8bb0ff);
   --ui-ok: light-dark(#1d7f45, #5fcf8b); --ui-wait: light-dark(#8a5700, #f0bb62); --ui-bad: light-dark(#b3261e, #ff9a92);
-  --ui-font: system-ui, sans-serif; --ui-size-text: 13px; --ui-size-small: 12px; --ui-size-title: 15px; --ui-size-head: 18px; --ui-weight-control: 400; --ui-weight-strong: 600;
-  --ui-size-control: 31px; --ui-side: 216px; --ui-round: 6px; --ui-round-small: 4px; --ui-round-card: 10px;
+  --ui-font: system-ui, sans-serif; --ui-font-head: var(--ui-font); --ui-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; --ui-weight-control: 400; --ui-weight-strong: 600; --ui-weight-head: 600;
+  --ui-size-text: 13px; --ui-size-read: 13px; --ui-size-small: 12px; --ui-size-title: 15px; --ui-size-head: 18px; --ui-size-control: 31px; --ui-size-field: 31px; --ui-size-icon: 18px; --ui-side: 216px;
+  --ui-round: 6px; --ui-round-small: 4px; --ui-round-card: 10px; --ui-round-button: 6px;
 }
+:root, [data-theme] { --ui-button: var(--ui-field); --ui-button-edge: var(--ui-line) }

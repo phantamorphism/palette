@@ -11,7 +11,7 @@ declare module "react" {
       "ui-icon": Of<UiIcon, { name: string }>;
       "ui-avatar": Of<UiAvatar, { name: string; src?: string; kind?: UiAvatar["kind"] }>;
       "ui-field": Of<UiField, { error?: string }>;
-      "ui-tabs": Of<UiTabs, { selected?: string; pills?: boolean } & On<"ui-select">>;
+      "ui-tabs": Of<UiTabs, { selected?: string; /** Does nothing since 0.2: all tabs look like that now. */ pills?: boolean } & On<"ui-select">>;
       "ui-menu": Of<UiMenu, { for?: string; align?: UiMenu["align"] } & On<"ui-open" | "ui-close">>;
       "ui-panel": Of<UiPanel, { heading: string; open?: boolean; float?: boolean; flush?: boolean; "close-label"?: string } & On<"ui-open" | "ui-close">>;
       "ui-shell": Of<UiShell, { folded?: boolean; fold?: UiShell["fold"]; remember?: string } & On<"ui-fold">>;

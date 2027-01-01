@@ -1,70 +1,86 @@
 /* The tokens. Every other file uses these and holds no color, size or font of its own.
-   To give a project its own look, set the ones that differ after this file: see looks/. */
+   To give a project its own look, set the ones that differ after this file: see looks/.
+   Colors, type sizes, spacing, corners, easing and shadows follow Radix Colors 3 and Radix Themes 3.3, both MIT,
+   Copyright (c) 2021 Radix and Copyright (c) 2023 WorkOS: the whole notices are in licenses/.
+   Some colors are a little darker than there, so that the contrast in test/tokens.test.js holds. */
 :root {
   color-scheme: light dark;
 
   /* Color: what things stand on */
-  --ui-page: light-dark(#ffffff, #15171a); /* The page itself */
-  --ui-surface: light-dark(#f4f5f7, #0f1113); /* Beside or under the page: a side, a quoted part, a message of yours */
-  --ui-field: light-dark(#ffffff, #1c1f23); /* Inside a field, a menu or a dialog */
+  --ui-page: light-dark(#ffffff, #1c1c1a); /* The sheet: what somebody came to read or work on */
+  --ui-surface: light-dark(#f4f3f1, #10100f); /* The ground under the sheet, with the side and the panels on it */
+  --ui-field: light-dark(#ffffff, #282826); /* Raised over both: a menu, a dialog, and the inside of a field */
 
   /* Color: text and lines */
-  --ui-text: light-dark(#191c21, #e9ebee); /* Text */
-  --ui-soft: light-dark(#5b6270, #a0a7b3); /* Text that matters less, and quiet icons */
-  --ui-line: light-dark(#dfe2e7, #2d3238); /* A line between things, and the edge of a button */
-  --ui-edge: light-dark(#858c98, #6f7682); /* The edge of a field. At least 3:1 on what is around it */
+  --ui-text: light-dark(#21201c, #eeeeec); /* Text */
+  --ui-soft: light-dark(#5f5f5a, #b5b3ad); /* Text that matters less, and buttons without an edge */
+  --ui-faint: light-dark(#696863, #9b9992); /* The faintest that still reads: times, hints, labels over a list. Not on what is picked */
+  --ui-mark: light-dark(#8a8983, #7f7d76); /* Drawings beside words, never words */
+  --ui-line: light-dark(#1f150019, #fefef31b); /* A line between things */
+  --ui-edge: light-dark(#8a8983, #7f7d76); /* The edge of a field. At least 3:1 on what is around it */
 
   /* Color: meaning */
-  --ui-accent: light-dark(#2348b8, #9ab4ff); /* The one strong button, and what is chosen */
-  --ui-on-accent: light-dark(#ffffff, #0e1a3c); /* Text on the accent */
-  --ui-focus: light-dark(#1f6fe0, #7fb0ff); /* The ring on what has the keyboard */
-  --ui-ok: light-dark(#1a7440, #62d08f); /* It works, it runs, it is done */
-  --ui-wait: light-dark(#875600, #efbd66); /* It takes a while, or needs a look */
-  --ui-bad: light-dark(#b0271d, #ff9c92); /* It failed, or it takes something away */
-  --ui-shade: light-dark(rgb(16 18 22 / .38), rgb(0 0 0 / .6)); /* Over the page, behind a dialog */
+  --ui-accent: light-dark(#21201c, #eeeeec); /* The one strong button, and what is chosen. Ink, since a color means somebody */
+  --ui-on-accent: light-dark(#ffffff, #111110); /* Text on the accent */
+  --ui-focus: light-dark(#3e63dd, #6e8bf0); /* You: the ring on what has the keyboard, the caret, and what you select */
+  --ui-agent: light-dark(#f76b15, #f76b15); /* An agent: its mark, and what it is doing. Never words */
+  --ui-ok: light-dark(#208368, #1fd8a4); /* It works, it runs, it is done */
+  --ui-wait: light-dark(#ab6400, #ffca16); /* It takes a while, or needs a look */
+  --ui-bad: light-dark(#c62a2f, #ff9592); /* It failed, or it takes something away */
+  --ui-shade: light-dark(rgb(33 32 28 / .14), rgb(0 0 0 / .5)); /* Over the page, behind a dialog */
 
   /* Color: telling people, agents and kinds apart. colorOf(name) picks one */
-  --ui-who-1: light-dark(#ad2155, #ff8fb3);
-  --ui-who-2: light-dark(#1860a5, #74b8f5);
-  --ui-who-3: light-dark(#a43b0a, #ffa06b);
-  --ui-who-4: light-dark(#5f3dc4, #b9a2fd);
-  --ui-who-5: light-dark(#0b6575, #5fd0e0);
-  --ui-who-6: light-dark(#7c4b05, #e6b455);
-  --ui-who-7: light-dark(#872d8c, #e59bea);
-  --ui-who-8: light-dark(#216630, #7fd48f);
+  --ui-who-1: light-dark(#953ea3, #e796f3);
+  --ui-who-2: light-dark(#3a5bc7, #9eb1ff);
+  --ui-who-3: light-dark(#ad4200, #ffa057);
+  --ui-who-4: light-dark(#6550b9, #baa7ff);
+  --ui-who-5: light-dark(#0e6d85, #4ccce6);
+  --ui-who-6: light-dark(#935600, #ffca16);
+  --ui-who-7: light-dark(#bc1b5c, #ff92ad);
+  --ui-who-8: light-dark(#1c725b, #1fd8a4);
 
   /* Letters */
-  --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif; /* Everything that isn't code */
-  --ui-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; /* Code, paths and logs */
-  --ui-size-small: 12.5px; /* Hints, times and counts */
-  --ui-size-text: 14px; /* Text and controls */
-  --ui-size-title: 16px; /* The title of a panel, a dialog or a section */
-  --ui-size-head: 22px; /* The title of a page */
-  --ui-leading: 1.45; /* Height of a line of text */
-  --ui-weight-control: 550; /* Text on a button */
-  --ui-weight-strong: 620; /* Names and titles */
+  --ui-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; /* Everything that isn't code. fonts.css loads Geist, and without it the system's own stands in */
+  --ui-font-head: "Geist Serif", "Iowan Old Style", Charter, Georgia, serif; /* The title of a page or a document, and nothing else */
+  --ui-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; /* Code, paths and logs */
+  --ui-size-small: 12px; /* Hints, times and counts */
+  --ui-size-text: 13px; /* Text and controls of the frame */
+  --ui-size-read: 14px; /* What people read: messages, prose, what is typed. A document sets it to 16px or more */
+  --ui-size-title: 14px; /* The title of a panel, a dialog or a section */
+  --ui-size-head: 34px; /* The title of a page */
+  --ui-leading: 1.5; /* Height of a line of text */
+  --ui-weight-control: 500; /* Text on a button */
+  --ui-weight-strong: 600; /* Names and titles */
+  --ui-weight-head: 400; /* The title of a page */
 
   /* Sizes */
-  --ui-size-control: 34px; /* Height of a button or a field with a mouse */
-  --ui-size-touch: 44px; /* The same with a finger */
-  --ui-size-icon: 18px; /* An icon */
+  --ui-size-control: 28px; /* Height of a button or a row with a mouse */
+  --ui-size-field: 34px; /* Height of a field, and of the buttons that answer a form or a dialog */
+  --ui-size-touch: 44px; /* Both with a finger */
+  --ui-size-icon: 16px; /* An icon */
   --ui-space-1: 4px; /* Inside one thing */
-  --ui-space-2: 8px; /* Between things that belong together */
+  --ui-space-2: 8px; /* Between things that belong together, and around the sheet */
   --ui-space-3: 12px;
   --ui-space-4: 16px; /* Around the content of a panel or a card */
   --ui-space-5: 24px; /* Between sections */
   --ui-space-6: 32px;
-  --ui-side: 264px; /* Width of the side of a shell */
+  --ui-side: 248px; /* Width of the side of a shell */
   --ui-panel: 360px; /* Width of a panel */
 
   /* Shape and movement */
-  --ui-round-small: 5px; /* Corners of a mark or a row in a menu */
-  --ui-round: 7px; /* Corners of a button, a field or a row */
-  --ui-round-card: 11px; /* Corners of a card, a menu, a dialog or a message */
-  --ui-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 32px rgb(0 0 0 / .18); /* Under what floats over the page */
-  --ui-time: .14s; /* How long a change of color or place takes. 0s for people who ask for less movement */
+  --ui-round-small: 6px; /* Corners of a mark or a row in a menu */
+  --ui-round: 8px; /* Corners of a field or a row */
+  --ui-round-card: 12px; /* Corners of the sheet, a card, a menu, a dialog or a message */
+  --ui-round-button: 99px; /* Corners of a button, a tab or a chip */
+  --ui-shadow: 0 0 0 1px light-dark(#1f18001f, #fffaed24), 0 12px 40px light-dark(#0000001f, #00000080), 0 8px 24px -12px light-dark(#1f180030, #00000080); /* Around and under what floats over the page */
+  --ui-shadow-sheet: 0 0 0 1px light-dark(#1f180018, #fffaed17), 0 1px 2px light-dark(#0000000a, #00000033); /* Around what lies on the ground: the sheet, a card */
+  --ui-time: .16s; /* How long a change of color takes, or something small that comes. 0s for people who ask for less movement */
+  --ui-time-move: .32s; /* How long something large takes to move */
+  --ui-ease: cubic-bezier(.16, 1, .3, 1); /* How it moves: at once, and then it settles */
 }
-@media (prefers-reduced-motion: reduce) { :root { --ui-time: 0s } }
+/* On a phone everything is read from closer by, and pressed with a finger. A look that sets these keeps its own. */
+@media (pointer: coarse) { :root { --ui-size-text: 15px; --ui-size-read: 16px; --ui-size-small: 13px; --ui-size-icon: 20px } }
+@media (prefers-reduced-motion: reduce) { :root { --ui-time: 0s; --ui-time-move: 0s } }
 
 /* Light or dark, whatever the system says. On <html>, or on any part of a page. */
 [data-theme=light] { color-scheme: light }
@@ -72,8 +88,8 @@
 
 /* Worked out from the ones above, again wherever the theme changes. */
 :root, [data-theme] {
-  --ui-button: var(--ui-field); /* Inside a button */
-  --ui-button-edge: var(--ui-line); /* The edge of a button */
-  --ui-hover: color-mix(in srgb, var(--ui-text) 6%, transparent); /* Over what is there, under the mouse */
-  --ui-picked: color-mix(in srgb, var(--ui-text) 10%, transparent); /* Over what is there, when it is the one */
+  --ui-button: transparent; /* Inside a button */
+  --ui-button-edge: color-mix(in srgb, var(--ui-text) 17%, transparent); /* The edge of a button */
+  --ui-hover: color-mix(in srgb, var(--ui-text) 5%, transparent); /* Over what is there, under the mouse */
+  --ui-picked: color-mix(in srgb, var(--ui-text) 9%, transparent); /* Over what is there, when it is the one */
 }

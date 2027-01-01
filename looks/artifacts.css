@@ -1,8 +1,10 @@
-/* How artifacts looks: white and cool grays, navy, a size up. After palette.css. */
+/* How artifacts looked on 31 December 2026: white and cool grays, navy, a size up. After palette.css. */
 :root {
   --ui-page: light-dark(#ffffff, #14181b); --ui-surface: light-dark(#eef1f8, #0f1316); --ui-field: light-dark(#ffffff, #14181b);
-  --ui-text: light-dark(#141a2e, #eef2f4); --ui-soft: light-dark(#566079, #9fabb3); --ui-line: light-dark(#d7dce8, #2c353b); --ui-edge: light-dark(#7f89a3, #6b7982);
+  --ui-text: light-dark(#141a2e, #eef2f4); --ui-soft: light-dark(#566079, #9fabb3); --ui-faint: light-dark(#566079, #9fabb3); --ui-mark: light-dark(#566079, #9fabb3); --ui-line: light-dark(#d7dce8, #2c353b); --ui-edge: light-dark(#7f89a3, #6b7982);
   --ui-accent: light-dark(#1b2a6b, #a9bcff); --ui-on-accent: light-dark(#ffffff, #10183c); --ui-bad: light-dark(#a3231a, #ff9a8f); --ui-focus: light-dark(#2f7de1, #2f7de1);
-  --ui-size-text: 15px; --ui-size-small: 13px; --ui-size-head: 27px; --ui-size-control: 36px; --ui-size-icon: 20px; --ui-side: 272px; --ui-panel: 340px;
-  --ui-round-card: 10px;
+  --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif; --ui-font-head: var(--ui-font); --ui-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; --ui-weight-control: 550; --ui-weight-strong: 620; --ui-weight-head: 620;
+  --ui-size-text: 15px; --ui-size-read: 15px; --ui-size-small: 13px; --ui-size-title: 16px; --ui-size-head: 27px; --ui-size-control: 36px; --ui-size-field: 36px; --ui-size-icon: 20px; --ui-side: 272px; --ui-panel: 340px;
+  --ui-round-small: 5px; --ui-round: 7px; --ui-round-card: 10px; --ui-round-button: 7px;
 }
+:root, [data-theme] { --ui-button: var(--ui-field); --ui-button-edge: var(--ui-line) }

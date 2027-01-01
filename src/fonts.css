@@ -1,0 +1,5 @@
+/* Geist, for whoever wants Palette's own letters: load this beside palette.css, with the fonts/ folder next to it. Without it the system's letters stand in.
+   SIL Open Font License 1.1, (c) Vercel and basement.studio, see licenses/geist.txt. Cut down to the letters of Western Europe: any other letter comes from the system. */
+@font-face { font-family: "Geist"; src: url(fonts/Geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: "Geist Serif"; src: url(fonts/GeistSerif.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Geist Mono"; src: url(fonts/GeistMono.woff2) format("woff2"); font-weight: 100 900; font-display: swap }

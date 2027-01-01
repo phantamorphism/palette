@@ -44,6 +44,26 @@ export interface ToastOptions {
 /** Says that something is done. Gives a function that takes it away. */
 export function toast(text: string, options?: ToastOptions): () => void;
 
+export interface FindRow {
+  name: string;
+  /** The name of an icon. */
+  icon?: string;
+  /** More about it, at the end of the row. */
+  note?: string;
+  /** The key that does the same. Only shown. */
+  keys?: string;
+  run?(): void;
+}
+/** A field and the rows that match it. Gives the row that was chosen, after its run, or null. A string among the rows is a label over the ones after it. */
+export function find<T extends FindRow>(options: {
+  /** What the empty field says, and its name. */
+  hint: string;
+  list(typed: string): readonly (T | string)[] | Promise<readonly (T | string)[]>;
+  icon?: string;
+  /** What it says when nothing matches. */
+  empty?: string;
+}): Promise<T | null>;
+
 export interface UiIcon extends HTMLElement { name: string }
 export interface UiAvatar extends HTMLElement { name: string; src: string; kind: "person" | "agent" | "app" }
 export interface UiField extends HTMLElement {

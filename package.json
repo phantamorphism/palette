@@ -1,6 +1,6 @@
 {
   "name": "@phantamorphism/palette",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "A base for user interfaces that every project here can share: tokens, styles for plain HTML, and a few elements. No framework, no dependencies.",
@@ -10,6 +10,7 @@
     ".": { "types": "./types/index.d.ts", "default": "./dist/palette.js" },
     "./react": { "types": "./types/react.d.ts" },
     "./palette.css": "./dist/palette.css",
+    "./fonts.css": "./dist/fonts.css",
     "./looks/*": "./looks/*",
     "./llms.txt": "./dist/llms.txt"
   },

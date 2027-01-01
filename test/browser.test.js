@@ -185,6 +185,71 @@ test("toast: can be pressed inside a dialog, and waits while the keyboard is on 
   assert.equal(await page.locator(".ui-toast").count(), 0);
 });
 
+test("find: what is typed narrows it, arrows and Enter choose, Escape leaves, and the keyboard goes back", async (t) => {
+  const page = await open(t), field = page.getByRole("combobox", { name: "Search or do something" }), picked = () => page.locator(".ui-find [aria-selected=true]").textContent();
+  await page.focus("#find-open");
+  await keys(page, "Enter");
+  await field.waitFor();
+  assert.equal(await page.locator(".ui-find [role=option]").count(), 5);
+  await keys(page, "ArrowUp"); // round to the last one
+  assert.match(await picked(), /^Show the history/);
+  await keys(page, "ArrowDown");
+  assert.match(await picked(), /^Launch plan/);
+  assert.equal(await field.getAttribute("aria-activedescendant"), await page.locator("[role=option][aria-selected=true]").getAttribute("id"));
+  await page.keyboard.type("DO");
+  assert.deepEqual(await page.locator(".ui-find .ui-item-text").allTextContents(), ["Who does what", "New document"]);
+  await keys(page, "ArrowDown", "Enter");
+  await page.getByText("Chose “New document”.").waitFor();
+  assert.equal(await focused(page), "Search or do something");
+  await keys(page, "Enter");
+  await page.keyboard.type("zebra");
+  await page.locator(".ui-find").getByText("Nothing matches").first().waitFor();
+  await keys(page, "Enter"); // nothing to choose, so nothing happens
+  assert.equal(await page.locator(".ui-find").count(), 1);
+  await keys(page, "Escape");
+  await page.locator("#found", { hasText: "Closed without choosing." }).waitFor();
+  assert.equal(await page.locator(".ui-find").count(), 0);
+});
+
+test("find: an answer that comes late doesn't replace a newer one", async (t) => {
+  const page = await open(t);
+  await page.evaluate(async () => {
+    const { find } = await import("../palette.js");
+    find({ hint: "Slow", list: (typed) => new Promise((done) => { setTimeout(() => done([{ name: `for ${typed || "nothing"}` }]), typed === "a" ? 300 : 20); }) });
+  });
+  await page.keyboard.type("ab", { delay: 30 });
+  await page.getByRole("option", { name: "for ab" }).waitFor();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await page.locator(".ui-find [role=option]").allTextContents(), ["for ab"]);
+});
+
+test("tip: comes with the mouse and with the keyboard, goes with Escape, and stays inside the window", async (t) => {
+  const page = await open(t, "workspace.html"), tip = page.locator(".ui-tip");
+  await page.hover("#more");
+  await tip.waitFor();
+  assert.equal(await tip.textContent(), "More");
+  await keys(page, "Escape");
+  await tip.waitFor({ state: "hidden" });
+  await page.mouse.move(640, 500);
+  await page.getByRole("button", { name: "Search", exact: true }).focus();
+  await keys(page, "Shift+Tab", "Tab");
+  await tip.waitFor();
+  assert.match(await tip.textContent(), /^Search.*K$/);
+  const box = await tip.boundingBox();
+  assert.ok(box.x >= 0 && box.y >= 0, JSON.stringify(box));
+  await keys(page, "Enter"); // it opens what the button opens, and the tip goes
+  await page.locator(".ui-find").waitFor();
+  await tip.waitFor({ state: "hidden" });
+});
+
+test("on a phone everything that can be pressed is 44 high, and no field makes it zoom in", async (t) => {
+  const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const small = await page.evaluate(() => [...document.querySelectorAll(".live :is(.ui-button, .ui-input, .ui-ask, .ui-item, [role=tab])")].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 43.5).map((el) => `${el.textContent.trim() || el.ariaLabel} ${el.getBoundingClientRect().height}`));
+  assert.deepEqual(small, []);
+  const zooms = await page.evaluate(() => [...document.querySelectorAll(".live :is(input:not([type=checkbox], [type=radio]), select, textarea)")].filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).length);
+  assert.equal(zooms, 0);
+});
+
 test("panel: the keyboard goes in and comes back, and Escape closes it", async (t) => {
   const page = await open(t, "workspace.html");
   await page.focus("#talk");
@@ -308,8 +373,8 @@ test("inside a shadow root of somebody else, with the page's look", async (t) =>
 
 test("a part of the page can be dark while the rest is light", async (t) => {
   const page = await open(t, "", { colorScheme: "light" });
-  const colors = await page.evaluate(() => { const make = (dark) => { const el = document.body.appendChild(document.createElement("button")); el.className = "ui-button"; if (dark) el.dataset.theme = "dark"; return getComputedStyle(el).backgroundColor; }; return [make(false), make(true)]; });
-  assert.notEqual(colors[0], colors[1]);
+  const colors = await page.evaluate(() => { const make = (dark) => { const el = document.body.appendChild(document.createElement("button")); el.className = "ui-button ui-main"; if (dark) el.dataset.theme = "dark"; const { backgroundColor, color, borderColor } = getComputedStyle(el); el.className = "ui-button"; return [backgroundColor, color, borderColor, getComputedStyle(el).color, getComputedStyle(el).borderColor]; }; return [make(false), make(true)]; });
+  colors[0].forEach((c, i) => assert.notEqual(c, colors[1][i]));
 });
 
 test("a second copy of the script does no harm", async (t) => {

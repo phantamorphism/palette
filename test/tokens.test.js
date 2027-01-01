@@ -20,11 +20,11 @@ for (const look of ["", ...looks]) for (const theme of ["light", "dark"]) test(`
   const need = (what, a, b, least) => { const c = contrast(a, b); if (c < least) bad.push(`${what}: ${c.toFixed(2)}, and ${least} is the least`); };
   for (const ground of ["page", "surface", "field"]) {
     const g = color(ground);
-    for (const text of ["text", "soft", "bad"]) need(`${text} on ${ground}`, color(text), g, 4.5);
+    for (const text of ["text", "soft", "faint", "bad"]) need(`${text} on ${ground}`, color(text), g, 4.5);
     need(`soft on a hovered row on ${ground}`, color("soft"), mix(color("text"), g, 0.06), 4.5);
     need(`text on a picked row on ${ground}`, color("text"), mix(color("text"), g, 0.1), 7);
     need(`soft on a picked row on ${ground}`, color("soft"), mix(color("text"), g, 0.1), 4.5);
-    for (const mark of ["edge", "focus", "ok", "wait", "accent"]) need(`${mark} on ${ground}`, color(mark), g, 3);
+    for (const mark of ["edge", "focus", "ok", "wait", "accent", "mark"]) need(`${mark} on ${ground}`, color(mark), g, 3);
   }
   need("text on the accent", color("on-accent"), color("accent"), 4.5);
   need("text on a danger button", color("page"), color("bad"), 4.5);
@@ -41,7 +41,7 @@ test("every token that is used exists, and every one but the last few says what 
 });
 
 test("only the tokens hold colors", () => {
-  const css = read("src/ui.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\.ui-toast\.ui-is-bad \{[^}]+\}/, "");
+  const css = read("src/ui.css").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.deepEqual(css.match(/#[0-9a-f]{3,8}\b|\brgba?\(/gi), null);
 });
 

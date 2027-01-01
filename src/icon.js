@@ -35,7 +35,7 @@ class Icon extends Base {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    styled(root, `:host{display:inline-block;flex:none;width:var(--ui-size-icon,18px);height:var(--ui-size-icon,18px)}:host([hidden]){display:none}svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}`);
+    styled(root, `:host{display:inline-block;flex:none;width:var(--ui-size-icon,16px);height:var(--ui-size-icon,16px)}:host([hidden]){display:none}svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}`);
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
