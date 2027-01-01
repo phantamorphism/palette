@@ -71,7 +71,7 @@
   --ui-round-small: 6px; /* Corners of a mark or a row in a menu */
   --ui-round: 8px; /* Corners of a field or a row */
   --ui-round-card: 12px; /* Corners of the sheet, a card, a menu, a dialog or a message */
-  --ui-round-button: 99px; /* Corners of a button, a tab or a chip */
+  --ui-round-button: 9px; /* Corners of a button, a tab or a chip */
   --ui-shadow: 0 0 0 1px light-dark(#1f18001f, #fffaed24), 0 12px 40px light-dark(#0000001f, #00000080), 0 8px 24px -12px light-dark(#1f180030, #00000080); /* Around and under what floats over the page */
   --ui-shadow-sheet: 0 0 0 1px light-dark(#1f180018, #fffaed17), 0 1px 2px light-dark(#0000000a, #00000033); /* Around what lies on the ground: the sheet, a card */
   --ui-time: .16s; /* How long a change of color takes, or something small that comes. 0s for people who ask for less movement */
