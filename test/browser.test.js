@@ -85,6 +85,64 @@ test("menu: a second click on its button closes it, and it stays inside the wind
   await menu.waitFor({ state: "hidden" });
 });
 
+test("menu: stays at its button when the window changes its size", async (t) => {
+  const page = await open(t, "", { reducedMotion: "reduce" }), button = page.locator("#doc-more"), menu = page.locator("ui-menu[for=doc-more]"), x = async (el) => (await el.boundingBox()).x;
+  await button.click();
+  await menu.waitFor();
+  const before = await x(button);
+  assert.equal(await x(menu), before);
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.waitForFunction((was) => document.getElementById("doc-more").getBoundingClientRect().x !== was, before);
+  await page.waitForTimeout(100);
+  assert.ok(await menu.isVisible());
+  assert.equal(await x(menu), await x(button));
+});
+
+test("menu: letters from before it was closed, or from before an arrow, don't count", async (t) => {
+  const page = await open(t);
+  await page.focus("#doc-more");
+  await keys(page, "ArrowDown");
+  const first = () => page.waitForFunction(() => document.activeElement.textContent.trim() === "Rename");
+  await first();
+  await keys(page, "m", "Escape", "ArrowDown");
+  await first();
+  await keys(page, "d");
+  assert.equal(await focused(page), "Delete");
+  await keys(page, "Home", "d");
+  assert.equal(await focused(page), "Delete");
+});
+
+test("menu: its button can come later, get its name later, and be replaced by another", async (t) => {
+  const page = await open(t);
+  const said = await page.evaluate(async () => {
+    const { h, useStyles } = await import("@phantamorphism/palette"), out = [], wait = () => new Promise((r) => setTimeout(r, 30));
+    const inside = h("div").attachShadow({ mode: "open" });
+    useStyles(inside);
+    document.body.append(inside.host);
+    for (const home of [document.body, inside]) {
+      const menu = h("ui-menu", { for: "late" }, h("button", {}, "Item"));
+      const press = async (button) => { await wait(); button.click(); await wait(); out.push(menu.open && button.getAttribute("aria-expanded") === "true" && menu.button === button); button.click(); await wait(); out.push(menu.open); };
+      home.append(menu);
+      await wait();
+      const first = h("button", { id: "late" }, "First"), second = h("button", {}, "Second"), own = h("button", {}, "Own");
+      home.append(h("p", {}, first));
+      await press(first);
+      first.replaceWith(second);
+      await wait();
+      second.id = "late";
+      await press(second);
+      // One that the page gives it stays, whatever else has the name.
+      menu.button = own;
+      home.append(own);
+      second.replaceWith(h("button", { id: "late" }, "Third"));
+      await press(own);
+      menu.remove(); own.remove();
+    }
+    return out;
+  });
+  assert.deepEqual(said, Array(6).fill([true, false]).flat());
+});
+
 test("menu: one of a group is chosen, and says so", async (t) => {
   const page = await open(t);
   await page.click("#sort");
@@ -183,6 +241,46 @@ test("toast: can be pressed inside a dialog, and waits while the keyboard is on 
   await undo.click();
   assert.equal(await page.evaluate(() => window.undone), true);
   assert.equal(await page.locator(".ui-toast").count(), 0);
+});
+
+test("toast: stays when the dialog that it came in goes, however it goes", async (t) => {
+  const page = await open(t), shown = page.locator(".ui-toast");
+  for (const way of ["answer", "run", "close", "remove"]) {
+    await page.evaluate(async (way) => {
+      const { ask, h, toast } = await import("@phantamorphism/palette");
+      const say = () => toast(`After ${way}`, { time: 1500, action: { label: "Undo", run: () => { window.undone = way; } } });
+      if (way === "run") return void ask({ title: "Open", run: async () => { say(); } });
+      const dialog = way === "answer" ? null : document.body.appendChild(h("dialog", { class: "ui-dialog" }, "Open"));
+      if (dialog) dialog.showModal(); else ask({ title: "Open" });
+      say();
+      window.leave = () => dialog?.[way]();
+    }, way);
+    if (way !== "run") await shown.waitFor();
+    if (way === "answer" || way === "run") await page.getByRole("button", { name: "OK" }).click(); else await page.evaluate(() => window.leave());
+    await page.waitForTimeout(100);
+    assert.ok(await shown.isVisible(), way);
+    assert.equal(await shown.evaluate((el) => !!el.closest("dialog")), false, way);
+    await shown.getByRole("button", { name: "Undo" }).click();
+    assert.equal(await page.evaluate(() => window.undone), way);
+    assert.equal(await shown.count(), 0);
+  }
+  await page.mouse.move(5, 5); // off it, or it waits
+  await page.evaluate(async () => { const { ask, toast } = await import("@phantamorphism/palette"); ask({ title: "Open" }); toast("Short", { time: 400, action: { label: "Undo", run() {} } }); });
+  await shown.getByRole("button", { name: "Undo" }).focus();
+  await keys(page, "Escape");
+  await shown.waitFor({ state: "detached" }); // and it still goes by itself
+});
+
+test("what is hidden doesn't show, in every example", async (t) => {
+  const page = await open(t);
+  const shows = await page.evaluate(() => {
+    // Beside the shell, which hides what is hidden in it anyway.
+    const all = document.body.appendChild(document.createElement("div"));
+    all.append(...[...document.querySelectorAll(".live > :not(script)")].map((el) => el.cloneNode(true)));
+    for (const el of all.querySelectorAll("*")) el.hidden = true;
+    return [...all.querySelectorAll(":not(svg *, .icons, .icons *)")].filter((el) => getComputedStyle(el).display !== "none").map((el) => `${el.localName}.${el.className} in ${el.parentElement.localName}.${el.parentElement.className}`);
+  });
+  assert.deepEqual([...new Set(shows)], []);
 });
 
 test("find: what is typed narrows it, arrows and Enter choose, Escape leaves, and the keyboard goes back", async (t) => {

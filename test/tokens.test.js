@@ -58,3 +58,10 @@ test("it loads where there is no page", async () => {
   assert.equal(all.colorOf("Ada"), all.colorOf("Ada"));
   assert.match(all.colorOf("Ada"), /^var\(--ui-who-[1-8]\)$/);
 });
+
+test("a project that installs it can load all that it needs, by name", () => {
+  const { name } = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")), fonts = fs.readFileSync(new URL("../dist/fonts.css", import.meta.url), "utf8");
+  const files = ["palette.css", "fonts.css", "llms.txt", "looks/cell.css", ...[...fonts.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1])];
+  assert.ok(files.length > 4);
+  for (const file of files) assert.ok(fs.existsSync(new URL(import.meta.resolve(`${name}/${file}`))), file);
+});

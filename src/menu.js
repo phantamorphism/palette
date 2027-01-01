@@ -1,10 +1,22 @@
 // A menu on a button. You write the buttons or links in it. It opens under the button that `for` names, or over it where there is no room.
 import { Base, catchUp, define, idOf, isRtl, reflect, say, step, words } from "./base.js";
 
+/** A button can come after its menu, get its name later, or be drawn again. One watch for a page or a shadow root tells all the menus in it. */
+const watches = new Map();
+function watchNames(root, look) {
+  let watch = watches.get(root);
+  if (!watch) {
+    const looks = new Set(), eye = new MutationObserver(() => { for (const l of looks) l(); });
+    eye.observe(root, { childList: true, subtree: true, attributeFilter: ["id"] });
+    watches.set(root, watch = { looks, eye });
+  }
+  watch.looks.add(look);
+  return () => { watch.looks.delete(look); if (!watch.looks.size) { watch.eye.disconnect(); watches.delete(root); } };
+}
+
 class Menu extends Base {
   static observedAttributes = ["for"];
-  #button = null; #inside = false; #first = null; #watch; #typed = ""; #timer = 0;
-  #move = (e) => { if (!this.contains(e?.target)) this.#place(); };
+  #button = null; #named = false; #unwatch; #inside = false; #first = null; #watch; #typed = ""; #timer = 0; #frame = 0;
   connectedCallback() {
     catchUp(this, "for", "align");
     if (!this.hasAttribute("popover")) this.setAttribute("popover", "auto");
@@ -13,15 +25,16 @@ class Menu extends Base {
     this.#watch.observe(this, { childList: true, subtree: true });
     for (const type of ["beforetoggle", "toggle", "click", "keydown"]) this.addEventListener(type, this);
     this.#tie();
-    // The button may come later in the page than the menu.
+    this.#unwatch = watchNames(this.getRootNode(), () => this.#find());
     queueMicrotask(() => this.#find());
   }
-  disconnectedCallback() { this.#watch.disconnect(); this.#stay(); this.#leave(); for (const type of ["beforetoggle", "toggle", "click", "keydown"]) this.removeEventListener(type, this); }
-  attributeChangedCallback() { if (this.isConnected) this.#find(); }
+  disconnectedCallback() { this.#watch.disconnect(); this.#unwatch(); this.#stay(); this.#leave(); for (const type of ["beforetoggle", "toggle", "click", "keydown"]) this.removeEventListener(type, this); }
+  attributeChangedCallback() { this.#named = true; if (this.isConnected) this.#find(); }
 
   /** The button it belongs to. Set it yourself if it has no id. */
   get button() { if (!this.#button?.isConnected) this.#find(); return this.#button; }
   set button(el) {
+    this.#named = false;
     if (el === this.#button) return;
     this.#leave();
     this.#button = el;
@@ -37,7 +50,11 @@ class Menu extends Base {
   close() { if (this.open) this.hidePopover(); }
 
   #leave() { if (!this.#button) return; this.#button.removeEventListener("keydown", this); this.#button.popoverTargetElement = null; this.#button = null; }
-  #find() { if (this.isConnected && this.for) { const el = this.getRootNode().getElementById?.(this.for); if (el) this.button = el; } }
+  #find() {
+    const el = this.isConnected && this.for && this.getRootNode().getElementById?.(this.for);
+    // One that the page gave it stays, as long as it is there.
+    if (el && (this.#named || !this.#button?.isConnected)) { this.button = el; this.#named = true; }
+  }
   get #items() { return [...this.querySelectorAll("button, a[href]")].filter((el) => !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.hidden); }
   #tie() {
     for (const el of this.querySelectorAll("button, a[href]")) {
@@ -61,11 +78,25 @@ class Menu extends Base {
     this.style.left = `${Math.max(edge, Math.min(left, document.documentElement.clientWidth - width - edge))}px`;
     this.setAttribute("data-placed", "");
   }
-  #follow() { addEventListener("scroll", this.#move, { capture: true, passive: true }); addEventListener("resize", this.#move); }
-  #stay() { removeEventListener("scroll", this.#move, { capture: true }); removeEventListener("resize", this.#move); }
+  /** While it is open it keeps to its button, whatever moves that: a scroll, the window's size, or something on the page that grows or folds. */
+  #follow() {
+    this.#stay();
+    let was = "";
+    const look = () => {
+      if (this.#button?.isConnected) {
+        const { x, y, width, height } = this.#button.getBoundingClientRect(), now = `${[x, y, width, height, innerWidth, innerHeight]}`;
+        if (was && now !== was) this.#place();
+        was = now;
+      }
+      this.#frame = requestAnimationFrame(look);
+    };
+    look();
+  }
+  #stay() { cancelAnimationFrame(this.#frame); }
 
   handleEvent(e) {
     if (e.type === "beforetoggle") {
+      this.#typed = "";
       if (e.newState === "closed") this.#inside = this.matches(":focus-within"); else say(this, "ui-open");
     } else if (e.type === "toggle") {
       const open = e.newState === "open";
@@ -107,7 +138,7 @@ class Menu extends Base {
       const from = this.#typed.length > 1 ? items.indexOf(now) : items.indexOf(now) + 1;
       next = [...items.slice(from), ...items.slice(0, from)].find((el) => el.textContent.trim().toLocaleLowerCase().startsWith(this.#typed));
       if (e.key === " ") e.preventDefault();
-    } else if (next) e.preventDefault();
+    } else if (next) { e.preventDefault(); this.#typed = ""; }
     next?.focus();
   }
 }

@@ -22,6 +22,7 @@
     },
     "./palette.css": "./dist/palette.css",
     "./fonts.css": "./dist/fonts.css",
+    "./fonts/*": "./dist/fonts/*",
     "./looks/*": "./looks/*",
     "./llms.txt": "./dist/llms.txt"
   },
