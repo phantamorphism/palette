@@ -26,7 +26,7 @@ The frame is grey. Color means that somebody is there: you are blue, Claude is o
 
 - Shell: an inset sheet on a ground, with panels that lie under it.
 - Menu, dialog, tabs, toast: the raised surface and its shadow, round tabs without a line.
-- Avatar: people are round, an agent is square with a text cursor in it.
+- Avatar: people are round, an agent is its own mark (`ai.js`).
 - Composer: the same piece is a small bar under the document and the field in the chat.
 - Buttons and icon buttons: no edges until the pointer is there, 28px (40px on a phone).
 
@@ -37,6 +37,7 @@ The frame is grey. Color means that somebody is there: you are blue, Claude is o
 - Margin lines: who changed which part, fading over three days. Press one to see that change.
 - Marked changes, in the color of whoever made them.
 - A live pen: the name of whoever is typing, where they type.
+- The agent's mark, with its five states.
 - Outline ticks that open into headings.
 - Tooltips that name the key.
 
@@ -48,11 +49,20 @@ The frame is grey. Color means that somebody is there: you are blue, Claude is o
 |---|---|---|---|
 | Color scales | Radix Colors 3 | MIT | `licenses/radix-colors.txt` |
 | Type sizes, spacing, corners, easing, the timing of menus | Radix Themes 3.3 | MIT | `licenses/radix-themes.txt` |
-| Icons | Phosphor | MIT | `licenses/phosphor-icons.txt` |
+| Icons, redrawn | Phosphor | MIT | `licenses/phosphor-icons.txt` |
 | Geist, Geist Mono, Geist Serif, cut down to the signs used | Vercel | OFL 1.1 | `licenses/geist.txt` |
+| The agent's mark | ours | | |
 | Sample documents | Artifacts | ours | |
 
 Linear is followed in its habits only: a list dimmer than the content, an inset sheet, few lines, quiet icons, search that does things, a floating field to ask. None of its code, icons, logo or screens is here. Adobe Spectrum and GitHub Primer were read for how editors and documents are laid out, and nothing was taken from them.
+
+## The icons
+
+**The agent's mark** is ours: a speech bubble with three round corners and one sharp one, the shape of the flag that carries its name where it types. Its eyes are that shape again. Only the eyes move: waiting it blinks, thinking it looks up, writing it follows the line, done it is glad, not connected they are shut. With reduced motion each state is a still. The menu under "You" also has the other candidate, the same bubble turned round into a letter a.
+
+**Everything else** keeps the drawing that people know, redrawn on 16 by 16 in lines of one thickness. What holds something has the mark's corner: sharp at the bottom left, round elsewhere. One drawing has one meaning and the other way round, so a few changed what they show: a new document was a pencil, an app was a tick box, comparing was a plus and minus, following the device was a striped circle.
+
+Left out because they come too close to somebody: two tall oval eyes (Phantom), a comma (Vodafone), a square with eyes (Claude's own mascot), quotation marks as eyes (Google Hangouts). This was judged by eye. Nobody has searched the trademark registers.
 
 ## What is pretend
 

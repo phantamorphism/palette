@@ -12,7 +12,8 @@ h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
 ::selection { background: var(--you-wash); }
 ::highlight(asked) { background: var(--you-wash); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.icon { width: 16px; height: 16px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 3; }
+.icon, .caret { flex: none; fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; overflow: visible; } .icon { width: 16px; height: 16px; }
+:is(.icon, .caret) * { vector-effect: non-scaling-stroke; } .solid { fill: currentColor; stroke: none; } .solid.round { stroke: currentColor; } .sharp { stroke-linejoin: miter; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---- Buttons. 28 high in the frame, round when they hold only a drawing. ---- */
@@ -36,10 +37,26 @@ kbd { font: 500 11px/18px var(--sans); color: var(--ink-3); min-width: 18px; pad
 .who.sam { --who: var(--jade-9); --who-text: var(--jade-11); --who-wash: var(--jade-a4); }
 .who.lee { --who: var(--cyan-9); --who-text: var(--cyan-11); --who-wash: var(--cyan-a3); }
 .face { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--who-wash); color: var(--who-text); font: 600 11px/1 var(--sans); }
-/* An agent is what types without hands: a cursor in a square. The same square and the same cursor say that it is at work. */
-.face.agent { border-radius: 6px; background: var(--who); color: transparent; font-size: 0; } .face.agent::after { content: ""; position: absolute; inset: 25% auto 25% calc(50% - 1px); width: 2px; border-radius: 1px; background: #fff; } .working .face.agent::after { animation: blink 1s steps(2, jump-none) infinite; } @keyframes blink { to { opacity: .4; } }
-.face.big { width: 24px; height: 24px; font-size: 12px; } .face.big.agent { border-radius: 7px; }
-.busy { width: 7px; height: 7px; border-radius: 2px; background: var(--who); flex: none; animation: busy 1.1s ease-in-out infinite alternate; }
+.face.agent { border-radius: 0; background: none; } .face.agent .ai { width: 100%; height: 100%; }
+
+/* ---- The agent's mark. What it does shows in the eyes alone. ---- */
+.ai { --eye: light-dark(#fff, #1c1c1a); flex: none; width: 16px; height: 16px; overflow: visible; color: var(--who); } .ai .body { fill: currentColor; } .ai .eyes { fill: var(--eye); } .ai .eyes > * { transform-box: fill-box; transform-origin: center; }
+.ai :is(.glad, .shut) { fill: none; stroke: var(--eye); stroke-width: 2; stroke-linecap: round; opacity: 0; } .ai .eyes { transform-box: fill-box; transform-origin: center; transition: transform var(--in) var(--ease); }
+/* Idle: it blinks now and then, where it is waiting for somebody. It looks over at the words that one points at. */
+.ai.alive[data-state=idle] .eyes > * { animation: blink 7s 2s infinite; } @keyframes blink { 0%, 97%, 100% { transform: none; } 98.4% { transform: scaleY(.1); } }
+:is(.ask, .over .button):hover .ai[data-state=idle] .eyes { transform: translate(1.4px, .4px); }
+/* Thinking: it looks up, first to one side and then to the other. */
+.ai[data-state=thinking] .eyes { transform: translate(1.4px, -3px); animation: think 2.6s var(--ease) infinite; } .ai[data-state=thinking] .eyes > * { animation: wink 2.6s infinite; } @keyframes think { 0%, 42%, 100% { transform: translate(1.4px, -3px); } 52%, 92% { transform: translate(-2.4px, -3px); } } @keyframes wink { 0%, 44%, 52%, 100% { transform: none; } 48% { transform: scaleY(.15); } }
+/* Writing: it looks down, and it follows the line that it writes, then the next one. */
+.ai[data-state=writing] .eyes { transform: translate(-.6px, 3.4px); animation: write 1.1s linear infinite; } .ai[data-state=writing] .eyes > * { transform: scaleY(.8); } @keyframes write { 0%, 100% { transform: translate(-3.2px, 3.4px); } 84% { transform: translate(1.6px, 3.4px); } }
+.ai[data-state=done] .glad, .ai[data-state=asleep] .shut { opacity: 1; } .ai:is([data-state=done], [data-state=asleep]):has(.glad) .eyes { opacity: 0; }
+/* The letter thinks by turning what is in it. */
+.ai[data-mark=letter][data-state=thinking] .eyes { transform: none; animation: turn 1.6s var(--ease) infinite; } .ai[data-mark=letter][data-state=thinking] .eyes > * { animation: none; } @keyframes turn { to { transform: rotate(360deg); } } .ai[data-mark=letter][data-state=done] .eyes { transform: scale(1.18); } .ai[data-mark=letter][data-state=writing] .eyes { translate: 0 -2px; } .ai[data-mark=letter][data-state=asleep] .eyes > * { transform: scaleY(.3); }
+.dock .ask .ai, .over .ai { width: 20px; height: 20px; } .doing .ai { width: 18px; height: 18px; }
+/* Among other drawings it is one of them. */
+:is(.menu, .hit, .asks) .ai { --eye: var(--raised); color: var(--mark); }
+.face.big { width: 24px; height: 24px; font-size: 12px; }
+.busy { width: 7px; height: 7px; border-radius: 50% 50% 50% 1px; background: var(--who); flex: none; animation: busy 1.1s ease-in-out infinite alternate; }
 @keyframes busy { to { opacity: .3; transform: scale(.7); } }
 
 /* ---- The list ---- */
@@ -50,7 +67,7 @@ kbd { font: 500 11px/18px var(--sans); color: var(--ink-3); min-width: 18px; pad
 .group + .group { margin-top: 18px; }
 .group > .label { display: flex; align-items: center; height: 28px; padding: 0 0 0 8px; border-radius: var(--radius-3); color: var(--ink-3); font-weight: 500; font-size: var(--size-1); }
 .label .fold { display: flex; align-items: center; gap: 5px; height: 100%; flex: 1; border-radius: var(--radius-3); } .label .fold:hover { color: var(--ink); }
-.caret { width: 9px; height: 9px; fill: currentColor; color: var(--mark); transition: transform var(--in) var(--ease); flex: none; } [aria-expanded=false] > .caret { transform: rotate(-90deg); }
+.caret { width: 9px; height: 9px; color: var(--mark); transition: transform var(--in) var(--ease); flex: none; } [aria-expanded=false] > .caret { transform: rotate(-90deg); }
 .label .tool { width: 24px; height: 24px; opacity: 0; } .label .tool .icon { width: 14px; height: 14px; } .label:hover .tool, .label:focus-within .tool, .label .tool[aria-expanded=true] { opacity: 1; }
 .row { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border-radius: var(--radius-4); color: var(--sand-11); transition: background var(--out), color var(--out); }
 .row:hover { background: var(--hover); color: var(--ink); } .row[aria-current=page] { background: var(--picked); color: var(--ink); }
@@ -78,7 +95,7 @@ kbd { font: 500 11px/18px var(--sans); color: var(--ink-3); min-width: 18px; pad
 .space { flex: 1; }
 @container sheet (max-width: 640px) { .crumbs :is(span, .icon) { display: none; } }
 @container sheet (max-width: 480px) { .faces { display: none; } }
-.faces { display: flex; gap: 4px; margin-inline-end: 1px; } .faces .face { cursor: default; }
+.faces { display: flex; gap: 4px; margin-inline-end: 1px; } .faces > span { display: flex; } .faces .face { cursor: default; }
 .edited { height: 28px; padding: 0 9px; border-radius: var(--round); color: var(--ink-3); white-space: nowrap; font-size: var(--size-1); transition: background var(--out), color var(--out); } .edited:hover, .edited[aria-pressed=true] { background: var(--hover); color: var(--ink); } .edited .icon { display: none; }
 .edited.at-work { color: var(--orange-11); display: inline-flex; align-items: center; } .edited.at-work:hover { background: none; color: var(--orange-11); } .edited.off { color: var(--amber-11); display: inline-flex; gap: 6px; align-items: center; } .edited.off .icon { display: block; width: 14px; height: 14px; }
 .page { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--sand-a6) transparent; outline-offset: -2px; }
@@ -168,7 +185,7 @@ td.new { background: var(--who-mark); } .gone { color: var(--ink-3) !important; 
 .log > :first-child { margin-top: auto; } .log .theirs { text-wrap: pretty; } .log .says { display: grid; gap: 10px; }
 .doing { display: flex; align-items: center; gap: 9px; color: var(--sand-11); font-size: var(--size-ui); }
 .did { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 11px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: var(--size-ui); } .did span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .did .icon { width: 14px; height: 14px; color: var(--who-text); } .did .button { height: 28px; padding: 0 9px; } .did.undone span { color: var(--ink-3); text-decoration: line-through; }
-.asks { display: grid; margin: 0 -10px; } .asks button { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 6px 10px; border-radius: var(--radius-4); color: var(--sand-11); font-size: var(--size-2); } .asks button:hover { background: var(--hover); color: var(--ink); } .asks .icon { color: var(--mark); width: 14px; height: 14px; } .asks-label { color: var(--ink-3); font-size: var(--size-1); font-weight: 500; padding: 4px 10px 4px; } .hello { color: var(--ink-3); font-size: var(--size-ui); margin-bottom: 2px; text-wrap: pretty; }
+.asks { display: grid; margin: 0 -10px; } .asks button { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 6px 10px; border-radius: var(--radius-4); color: var(--sand-11); font-size: var(--size-2); } .asks button:hover { background: var(--hover); color: var(--ink); } .asks .icon { color: var(--mark); width: 14px; height: 14px; } .asks-label { color: var(--ink-3); font-size: var(--size-1); font-weight: 500; padding: 4px 10px 4px; } .hello .ai { display: block; width: 28px; height: 28px; margin-bottom: 12px; } .hello { color: var(--ink-3); font-size: var(--size-ui); margin-bottom: 2px; text-wrap: pretty; }
 .times { flex: 1; overflow: auto; padding: 4px 10px 24px; scrollbar-width: none; } .times h3 { font-size: var(--size-1); font-weight: 500; color: var(--ink-3); padding: 14px 8px 4px; }
 .time { position: relative; display: grid; grid-template-columns: 20px 1fr auto; column-gap: 10px; width: 100%; padding: 8px; border-radius: var(--radius-4); } .time:hover { background: var(--hover); } .time[aria-current=true] { background: var(--picked); } .time b { font-weight: 500; } .time small { font-size: var(--size-1); color: var(--ink-3); font-feature-settings: "tnum"; line-height: 20px; } .time span.what { grid-column: 2 / 4; color: var(--sand-11); } .time .for { color: var(--ink-3); font-weight: 400; }
 
@@ -179,7 +196,7 @@ kbd, .row[aria-current=page] .age, .time[aria-current=true] small, .time[aria-cu
 .dock .ask { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 11px 0 10px; border-radius: inherit; color: var(--ink-3); font-size: var(--size-2); cursor: text; } .dock .ask > span:not(.face) { flex: 1; } .dock .ask:hover { color: var(--sand-11); }
 .write { display: grid; padding: 4px; } .write textarea { border: 0; background: none; resize: none; outline: none; padding: 9px 10px 4px; font-size: var(--size-2); line-height: 21px; field-sizing: content; min-height: 34px; max-height: 180px; width: 100%; caret-color: var(--you); } .write .foot { display: flex; align-items: center; gap: 6px; padding: 4px; }
 .about { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 4px 0 8px; border-radius: var(--round); background: var(--sand-a3); color: var(--sand-11); font-size: var(--size-1); max-width: 100%; } .about span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .about .icon { width: 12px; height: 12px; } .about.quoted { background: var(--you-wash); color: var(--ink); } .about .tool { width: 18px; height: 18px; } .about .tool .icon { width: 10px; height: 10px; } .about:not(.quoted) { padding-inline-end: 9px; }
-.send { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); flex: none; transition: background var(--in), color var(--in); } .send:disabled { background: var(--sand-a3); color: var(--mark); } .send .icon { width: 14px; height: 14px; }
+.send { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); flex: none; transition: background var(--in), color var(--in); } .send:disabled { background: var(--sand-a3); color: var(--mark); } .send .icon { width: 14px; height: 14px; stroke-width: 1.75px; }
 .then { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 14px; white-space: nowrap; } .then > span:not(.face) { flex: 1; overflow: hidden; text-overflow: ellipsis; } .then .face { margin-inline: -4px 3px; }
 .away .dock { opacity: 0; pointer-events: none; }
 /* Over what is selected */
@@ -209,14 +226,14 @@ dialog { color: var(--ink); } dialog::backdrop { background: light-dark(#21201c1
 @media (min-width: 761px) { .chatting .text { padding-bottom: 72px; } }
 @media (max-width: 1080px) { .paneled:not(.folded) { --l: 8px !important; } .paneled:not(.folded) .side { transform: translateX(-100%); visibility: hidden; } }
 @media (max-width: 760px) {
-  body { --size-ui: 15px; --line-ui: 22px; --l: 0px !important; --r: 0px !important; } .desk { display: none !important; } .icon { width: 20px; height: 20px; }
+  body { --size-ui: 15px; --line-ui: 22px; --l: 0px !important; --r: 0px !important; } .desk { display: none !important; } .icon { width: 20px; height: 20px; stroke-width: 1.5px; } .menu .ai, .hit .ai { width: 20px; height: 20px; }
   .tool { width: 40px; height: 40px; } .button { height: 36px; padding: 0 14px; font-size: 14px; }
   .side { width: 100%; padding-top: env(safe-area-inset-top); } .side header { height: 60px; padding: 8px 10px 0 20px; } .side header strong { font-size: 22px; letter-spacing: -.022em; } .shelf { padding: 8px 12px 40px; } .row { height: 44px; gap: 12px; padding: 0 8px; font-size: 16px; } .inside .row { padding-inline-start: 30px; } .side footer { padding: 8px 12px; } .label > .tool { margin-inline-end: -3px; } .row .age, .group > .label { font-size: 13px; } .group > .label { padding-inline-start: 8px; height: 36px; } .side footer .row { height: 48px; } .label .tool { opacity: 1; width: 36px; height: 36px; } .row .age { opacity: 1 !important; } .row[aria-current=page] { background: none; color: var(--sand-11); } .row[aria-current=page] .icon { color: var(--mark); } .side .row, .side .row:hover { color: var(--ink); background: none; } .row:active { background: var(--press) !important; } .caret { width: 11px; height: 11px; }
   .sheet { inset: 0; border-radius: 0; transition: transform var(--move) var(--ease), border-radius var(--move); padding-top: env(safe-area-inset-top); } .listing .sheet { transform: translateX(100%); visibility: hidden; transition: transform var(--move) var(--ease), visibility 0s var(--move); } .sheet, .drafted .sheet { box-shadow: -1px 0 0 var(--line), -12px 0 40px var(--black-a1); }
-  .bar { height: 52px; padding: 0 4px; gap: 0; } .bar .tool.first { margin: 0; } .crumbs { font-size: 15px; flex: 1; } .crumbs :is(span, .icon) { display: none; } .crumbs b { transition: opacity var(--in); } .titled .crumbs b { opacity: 0; } .bar .space { display: none; } .faces { margin-inline: 6px 2px; } .face { width: 26px; height: 26px; font-size: 13px; } .face.agent { border-radius: 7px; } .chip { height: 30px; padding: 0 10px; margin: 0 2px 0 8px; font-size: 13px; max-width: 124px; }
+  .bar { height: 52px; padding: 0 4px; gap: 0; } .bar .tool.first { margin: 0; } .crumbs { font-size: 15px; flex: 1; } .crumbs :is(span, .icon) { display: none; } .crumbs b { transition: opacity var(--in); } .titled .crumbs b { opacity: 0; } .bar .space { display: none; } .faces { margin-inline: 6px 2px; } .face { width: 26px; height: 26px; font-size: 13px; } .chip { height: 30px; padding: 0 10px; margin: 0 2px 0 8px; font-size: 13px; max-width: 124px; }
   .text { padding: 16px 22px 150px; font-size: 17px; line-height: 27px; } .text h1 { font-size: 36px; line-height: 40px; margin-bottom: 12px; } .text h1 + p { font-size: 19px; line-height: 29px; } .by { left: 4px; } .down:not(.chatting) .dock:not(:focus-within) { transform: translateY(120px); } .dock { transition: transform var(--move) var(--ease), opacity var(--in); } .text h2 { margin-top: 34px; } .text table { font-size: 16px; } .text ul > li::before { top: 12px; } .outline { display: none; }
   .deck { padding: 12px 12px 130px; gap: 16px; } .cells td, .cells th { height: 42px; } .cells :is(td, th):nth-child(-n + 2) { position: sticky; left: 0; z-index: 1; background: var(--paper); } .cells :is(td, th):nth-child(2) { left: 44px; } .cells th:nth-child(-n + 2) { z-index: 2; } .flow { padding: 8px 16px 110px; } .flow svg { max-height: calc(100dvh - 190px); } .tasks li, .tasks label { min-height: 48px; } .tasks input[type=checkbox] { width: 22px; height: 22px; } .field { height: 44px; font-size: 16px; } .tasks .button { height: 44px; } .tasks .who-field { max-width: 92px; }
-  .dock { bottom: calc(16px + env(safe-area-inset-bottom)); border-radius: 24px; } .dock .ask, .then { height: 48px; font-size: 16px; } .dock .ask { padding-inline: 13px; } .write textarea { font-size: 16px; line-height: 23px; } .send { width: 34px; height: 34px; } .about { height: 30px; font-size: 13px; padding-inline-start: 10px; } .about .tool { width: 28px; height: 28px; } .listing .dock { opacity: 0; pointer-events: none; visibility: hidden; }
+  .dock { bottom: calc(16px + env(safe-area-inset-bottom)); border-radius: 24px; } .dock .ask, .then { height: 48px; font-size: 16px; } .dock .ask { padding-inline: 13px; } .dock .ask .ai { width: 24px; height: 24px; } .doing .ai { width: 22px; height: 22px; } .write textarea { font-size: 16px; line-height: 23px; } .send { width: 34px; height: 34px; } .about { height: 30px; font-size: 13px; padding-inline-start: 10px; } .about .tool { width: 28px; height: 28px; } .listing .dock { opacity: 0; pointer-events: none; visibility: hidden; }
   .beside { inset: auto 0 0; width: 100%; max-height: min(64dvh, 600px); background: var(--ground); border-radius: 18px 18px 0 0; box-shadow: var(--shadow-menu); z-index: 4; animation-name: rise; } @keyframes rise { from { transform: translateY(100%); } } .beside header { height: 56px; padding: 8px 8px 0 18px; } .tabs button { height: 34px; padding: 0 14px; } .log { font-size: 16px; line-height: 23px; padding-inline: 20px; } .hello { font-size: 14px; } .asks button { font-size: 16px; min-height: 44px; } .asks-label { font-size: 13px; } .did { height: 44px; } .did .button { height: 36px; } .time { padding: 10px 8px; grid-template-columns: 26px 1fr auto; }
   .chatting .text { padding-bottom: 72dvh; }
   .shade { position: fixed; inset: 0; z-index: 3; border: 0; }

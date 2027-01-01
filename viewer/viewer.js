@@ -2,6 +2,7 @@
 // There is no server and no agent behind it. What Claude does here is written down in documents.js, but it goes through
 // the same steps as anybody's change: a new state, a line in the history, and an undo.
 import { ICONS } from "./icons.js";
+import { ai, MARKS } from "./ai.js";
 import { DOCUMENTS, TYPES } from "./documents.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +15,10 @@ const h = (tag, props = {}, ...children) => {
   el.append(...children.flat(3).filter((c) => c !== null && c !== undefined && c !== false));
   return el;
 };
-const icon = (name, cls = "icon") => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 256 256"); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS(s.namespaceURI, "path"); p.setAttribute("d", ICONS[name]); s.append(p); return s; };
+const drawn = (markup) => { const t = document.createElement("template"); t.innerHTML = markup; return t.content.firstChild; };
+const icon = (name, cls = "icon") => (name in MARKS ? drawn(ai("idle", name)) : name === "ai" ? agent() : drawn(`<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`));
+/** The agent's mark, in the state that it is in. */
+const agent = (state = "idle", cls = "") => { const el = drawn(ai(state, view.mark)); if (cls) el.classList.add(...cls.split(" ")); return el; };
 const caret = () => icon("open", "caret");
 const MAC = /Mac|iP(hone|ad)/.test(navigator.platform), CMD = MAC ? "⌘" : "Ctrl ";
 const phone = matchMedia("(max-width: 760px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -25,12 +29,12 @@ const age = (e, long) => { const m = Math.round((Date.now() - since(e)) / 60000)
 const clock = (e) => new Date(since(e)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const day = (e) => { const d = new Date(since(e)), n = new Date(); const days = Math.round((new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5); return days === 0 ? "Today" : days === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }); };
 const cls = (who) => `who ${who.toLowerCase()}`;
-const face = (p, big) => h("span", { class: `face ${cls(p.who)} ${p.kind}${big ? " big" : ""}`, "aria-hidden": "true" }, p.who[0]);
+const face = (p, big) => h("span", { class: `face ${cls(p.who)} ${p.kind}${big ? " big" : ""}`, "aria-hidden": "true" }, p.kind === "agent" ? agent(p.state) : p.who[0]);
 const YOU = { who: "You", kind: "person" }, CLAUDE = { who: "Claude", kind: "agent", for: "you" };
 
 // ---- What there is ----
 const docs = DOCUMENTS.map((d) => ({ ...d, drafts: d.drafts ?? {}, talk: [], said: new Set() }));
-const view = { doc: null, draft: null, at: null, changes: false, panel: null, folded: false, listing: true, quote: null, state: null, busy: null };
+const view = { doc: null, draft: null, at: null, changes: false, panel: null, folded: false, listing: true, quote: null, state: null, busy: null, doing: null, mark: new URLSearchParams(location.search).get("mark") ?? "bubble" };
 const shut = new Set();
 /** The line of changes one is in: the document's own, or a draft's. */
 const line = () => (view.draft ? view.doc.drafts[view.draft].history : view.doc.history);
@@ -63,7 +67,7 @@ function drawSide() {
   const none = view.state === "empty";
   const loose = docs.filter((d) => !d.folder);
   $("side").replaceChildren(
-    h("header", {}, h("strong", {}, "Artifacts"), tool("search", "Search", find, { keys: `${CMD}K` }), tool("compose", "New document", () => makeNew()), tool("panel", "Hide the list", () => fold_(true), { keys: "[", cls: "desk" })),
+    h("header", {}, h("strong", {}, "Artifacts"), tool("search", "Search", find, { keys: `${CMD}K` }), tool("create", "New document", () => makeNew()), tool("panel", "Hide the list", () => fold_(true), { keys: "[", cls: "desk" })),
     h("div", { class: "shelf" }, none ? "" : [folders.filter((f) => f && !f.includes("/")).map(group), loose.length > 0 && h("section", { class: "group" }, h("ul", {}, loose.map(row)))]),
     h("footer", {}, h("button", { class: "row", "data-key": "me", "aria-haspopup": "menu", onclick: (e) => menu(e.currentTarget, mine(), "top") }, face(YOU), h("span", { class: "name" }, "You"), icon("more"))));
   document.querySelector(".shelf").scrollTop = top;
@@ -71,9 +75,11 @@ function drawSide() {
 }
 let theme = "auto";
 const mine = () => [
-  { say: "Light", icon: "sun", tick: theme === "light", run: () => paint("light") }, { say: "Dark", icon: "moon", tick: theme === "dark", run: () => paint("dark") }, { say: "Like this device", icon: "auto", tick: theme === "auto", run: () => paint("auto") }, "-",
+  { say: "Light", icon: "sun", tick: theme === "light", run: () => paint("light") }, { say: "Dark", icon: "moon", tick: theme === "dark", run: () => paint("dark") }, { say: "Like this device", icon: "device", tick: theme === "auto", run: () => paint("auto") }, "-",
+  "The agent\u2019s mark",
+  ...[["bubble", "Bubble"], ["letter", "Letter a"]].map(([m, t]) => ({ say: t, icon: m, tick: view.mark === m, run: () => { view.mark = m; shown = null; draw(); over.querySelector(".ai").replaceWith(agent("idle", "who claude")); } })), "-",
   "States that are hard to run into",
-  { say: "Not connected", icon: "offline", tick: view.state === "offline", run: () => state("offline") }, { say: "Loading", icon: "html", tick: view.state === "loading", run: () => state("loading") }, { say: "No documents", icon: "folder", tick: view.state === "empty", run: () => state("empty") },
+  { say: "Not connected", icon: "offline", tick: view.state === "offline", run: () => state("offline") }, { say: "Loading", icon: "loading", tick: view.state === "loading", run: () => state("loading") }, { say: "No documents", icon: "blank", tick: view.state === "empty", run: () => state("empty") },
 ];
 function paint(t) { theme = t; document.documentElement.style.colorScheme = t === "auto" ? "" : t; }
 function state(s) { view.state = view.state === s ? null : s; if (s === "empty") close(); if (phone.matches) view.listing = false; draw(); }
@@ -109,7 +115,7 @@ function drawSheet(turn) {
     Object.keys(d.drafts).length > 0 && h("button", { class: `chip${view.draft ? "" : " desk"}`, "aria-haspopup": "menu", "aria-label": `Version: ${view.draft ?? "Main"}`, onclick: (e) => menu(e.currentTarget, versions()) }, icon("branch"), h("span", {}, view.draft ?? "Main"), caret()),
     tool("more", "More", (e) => menu(e.currentTarget, more()), { "aria-haspopup": "menu", cls: "desk" }),
     h("span", { class: "space" }),
-    h("span", { class: `faces${view.busy === d ? " working" : ""}` }, [...(view.busy === d ? [CLAUDE] : []), ...(d.here ?? [])].map((p) => h("span", { role: "img", "aria-label": `${p.who} is ${p.kind === "agent" ? "working" : "here"}`, "data-tip": `${p.who} is ${p.kind === "agent" ? "changing it" : "looking at it"}` }, face(p, true)))),
+    h("span", { class: `faces${view.busy === d ? " working" : ""}` }, [...(view.busy === d ? [{ ...CLAUDE, state: view.doing }] : []), ...(d.here ?? [])].map((p) => h("span", { role: "img", "aria-label": `${p.who} is ${p.kind === "agent" ? "working" : "here"}`, "data-tip": `${p.who} is ${p.kind === "agent" ? "changing it" : "looking at it"}` }, face(p, true)))),
     view.state === "offline" ? h("span", { class: "edited off", "data-tip": "What you change now is sent when the connection is back" }, icon("offline"), "Not connected") : view.busy === d ? h("span", { class: "edited at-work desk", role: "status" }, "Claude is changing it") : h("button", { class: "edited desk", "aria-pressed": String(view.panel === "history"), "data-tip": "History", "data-keys": "H", onclick: () => panel("history") }, `Edited ${age(line().at(-1), true)}`),
     view.at === null && tool("undo", "Undo your last change", undo, { disabled: !lastMine(), keys: `${CMD}Z` }),
     d.type === "slides" && tool("present", "Present", present, { keys: "P" }),
@@ -129,8 +135,8 @@ const first = () => view.listing && phone.matches ? null : h("span", { style: "d
 const titled = () => { const t = page?.querySelector("h1"); $("sheet").classList.toggle("titled", !!t && page.scrollTop < t.offsetTop + t.offsetHeight - 8); };
 let lately = 0;
 function onscroll() { const y = page.scrollTop, end = y + page.clientHeight > page.scrollHeight - 60; if (Math.abs(y - lately) > 6 || end) { document.body.classList.toggle("down", y > lately && y > 60 && !end); lately = y; } $("sheet").classList.toggle("scrolled", page.scrollTop > 2); titled(); closeOver(); mark(); }
-const versions = () => { const d = view.doc; return [{ say: "Main", icon: "html", note: age(last(d)), tick: !view.draft, run: () => open(d) }, ...Object.entries(d.drafts).map(([name, x]) => ({ say: name, icon: "branch", note: age(x.history.at(-1)), tick: view.draft === name, run: () => open(d, name) })), "-", { say: "New draft…", icon: "plus", run: newDraft }]; };
-const more = () => { const d = view.doc; return [!view.draft && { say: "New draft…", icon: "branch", run: newDraft }, !view.draft && { say: "Move to…", icon: "folder", run: () => move(d) }, view.draft && { say: "Compare with Main", icon: "diff", tick: view.changes, run: compare }, "-", { say: view.draft ? "Delete draft…" : "Delete…", icon: "remove", bad: true, run: remove }].filter(Boolean); };
+const versions = () => { const d = view.doc; return [{ say: "Main", icon: TYPES[d.type].icon, note: age(last(d)), tick: !view.draft, run: () => open(d) }, ...Object.entries(d.drafts).map(([name, x]) => ({ say: name, icon: "branch", note: age(x.history.at(-1)), tick: view.draft === name, run: () => open(d, name) })), "-", { say: "New draft…", icon: "plus", run: newDraft }]; };
+const more = () => { const d = view.doc; return [!view.draft && { say: "New draft…", icon: "plus", run: newDraft }, !view.draft && { say: "Move to…", icon: "folder", run: () => move(d) }, view.draft && { say: "Compare with Main", icon: "compare", tick: view.changes, run: compare }, "-", { say: view.draft ? "Delete draft…" : "Delete…", icon: "remove", bad: true, run: remove }].filter(Boolean); };
 
 /** What Main would be after merging, as Main is now. What both changed is shown as in the draft, and the merge asks. */
 function wouldBe(d, name) {
@@ -334,7 +340,7 @@ function remove() {
     box.close(); if (name) { const kept = d.drafts[name]; delete d.drafts[name]; open(d); toast("Draft deleted", "Bring it back", () => { d.drafts[name] = kept; open(d, name); }); return; }
     const at = docs.indexOf(d); docs.splice(at, 1); if (docs.length) open(docs[Math.min(at, docs.length - 1)]); else { view.doc = null; state("empty"); } toast(`${d.title} deleted`, "Bring it back", () => { docs.splice(at, 0, d); open(d); }); } }, "Delete"))));
 }
-function move(d) { const all = [...new Set(docs.map((x) => x.folder).filter(Boolean))].sort(); pick({ hint: `Move “${d.title}” to`, list: (q) => { const to = (f) => () => { d.folder = f; shut.delete(f); draw(); toast(`Moved to ${f ? f.replaceAll("/", " / ") : "the top"}`); }, clean = q.split("/").map((p) => p.trim()).filter(Boolean).join("/"); return [...all.filter((f) => f.toLowerCase().includes(q.toLowerCase())).map((f) => ({ say: f.replaceAll("/", " / "), icon: "folder", note: f === d.folder ? "It is here" : "", run: to(f) })), !q && d.folder && { say: "The top, in no folder", icon: "up", run: to("") }, clean && !all.includes(clean) && { say: `Make the folder “${clean}”`, icon: "plus", run: to(clean) }].filter(Boolean); } }); }
+function move(d) { const all = [...new Set(docs.map((x) => x.folder).filter(Boolean))].sort(); pick({ hint: `Move “${d.title}” to`, list: (q) => { const to = (f) => () => { d.folder = f; shut.delete(f); draw(); toast(`Moved to ${f ? f.replaceAll("/", " / ") : "the top"}`); }, clean = q.split("/").map((p) => p.trim()).filter(Boolean).join("/"); return [...all.filter((f) => f.toLowerCase().includes(q.toLowerCase())).map((f) => ({ say: f.replaceAll("/", " / "), icon: "folder", note: f === d.folder ? "It is here" : "", run: to(f) })), !q && d.folder && { say: "The top, in no folder", icon: "nofolder", run: to("") }, clean && !all.includes(clean) && { say: `Make the folder “${clean}”`, icon: "newfolder", run: to(clean) }].filter(Boolean); } }); }
 function makeNew(folder = view.doc?.folder?.split("/")[0] ?? "") {
   let kind = "html"; const about = h("p", {}, `${TYPES.html.about}.`), title = h("input", { class: "big-field", placeholder: "Untitled", "aria-label": "Title", autocomplete: "off", autofocus: true });
   const make = (ask) => { const name = `new-${Date.now()}`, t = title.value.trim() || "Untitled"; const state = { html: [{ id: "title", k: "h1", t: t.replaceAll("<", "&lt;") }, { id: "first", k: "p", t: "", hint: "Write here, or ask for a first version below" }], sheet: { cols: [["A"], ["B"], ["C"], ["D"], ["E"], ["F"]], rows: Array.from({ length: 12 }, () => ["", "", "", "", "", ""]) }, slides: [{ id: "s1", layout: "title", h: t, p: "" }], diagram: { nodes: { start: { text: t, kind: "round", across: [480, 145], down: [140, 270] } }, edges: [] }, app: [] }[kind]; const d = { name, type: kind, title: t, folder, drafts: {}, here: [], talk: [], said: new Set(), asks: [], history: [{ ...YOU, what: "Created it", ids: [], state, at: Date.now() }] }; docs.push(d); shut.delete(folder); view.state = null; box.close(); open(d); if (ask) { view.panel = "chat"; draw(); send(`Make a first version of “${t}”`); } else page.querySelector(".text p[contenteditable]")?.focus(); };
@@ -366,23 +372,23 @@ function drawTimes() {
 function drawTalk() {
   const d = view.doc, left = view.draft ? [] : d.asks.filter((a) => !d.said.has(a.say));
   const asks = view.busy ? null : left.length > 0 && h("div", { class: "asks" }, h("p", { class: "asks-label" }, "On this page it can do"), left.map((a) => h("button", { onclick: () => send(a.say) }, a.say)));
-  return h("div", { class: "log", role: "log", "aria-label": "Messages" }, d.talk.length ? null : h("p", { class: "hello" }, "Claude changes the document while you watch, and Undo takes it back."), d.talk.map((m) => m.el ?? say(m)), asks);
+  return h("div", { class: "log", role: "log", "aria-label": "Messages" }, d.talk.length ? null : h("div", { class: "hello" }, agent("idle", "who claude alive"), "Claude changes the document while you watch, and Undo takes it back."), d.talk.map((m) => m.el ?? say(m)), asks);
 }
 function say(m) {
   if (m.from === "you") return h("div", { class: "mine" }, m.quote && h("q", {}, `“${m.quote.length > 90 ? `${m.quote.slice(0, 90)}…` : m.quote}”`), m.text);
-  if (m.doing) return h("div", { class: "doing who claude", role: "status" }, h("i", { class: "busy" }), m.doing);
+  if (m.doing) return h("div", { class: "doing who claude", role: "status" }, agent(m.state), m.doing);
   return h("div", { class: "says" }, m.text && h("p", { class: "theirs" }, m.text), m.did && h("div", { class: `did who claude${m.did.undone ? " undone" : ""}` }, icon("pencil"), h("span", {}, m.did.what), h("button", { class: "button plain", onclick: () => { const el = page.querySelector(`[data-id="${m.did.ids[0]}"]`); if (phone.matches) close(); el?.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }); redraw(m.did.ids, CLAUDE, Math.max(0, line().indexOf(m.did) - 1)); } }, "Show"), !m.did.undone && h("button", { class: "button plain", onclick: () => undo(null, m.did) }, "Undo")));
 }
 let turnOf = 0;
 async function send(text) {
   const d = view.doc, ask = !view.draft && d.asks.find((a) => a.say === text), mine = ++turnOf; if (view.busy || !text.trim()) return;
-  d.talk.push({ from: "you", text, quote: view.quote?.text }); setQuote(null); const doing = { from: "claude", doing: `Reading ${d.title}` }; d.talk.push(doing); view.busy = ask ? d : { }; draw();
+  d.talk.push({ from: "you", text, quote: view.quote?.text }); setQuote(null); const doing = { from: "claude", state: "thinking", doing: `Reading ${d.title}` }; d.talk.push(doing); view.busy = ask ? d : { }; view.doing = "thinking"; draw();
   await wait(700); const stop = () => mine !== turnOf; if (stop()) return finish("Stopped.");
   if (!ask) return finish(d.asks.length && !view.draft ? "There is no agent behind this page, so I can only do what is offered below. In Artifacts I would do this now." : "There is no agent behind this page, so nothing happens here. In Artifacts I would do this now.");
-  doing.doing = "Changing it"; if (view.doc === d) drawBeside();
+  doing.doing = "Changing it"; doing.state = view.doing = "writing"; if (view.doc === d) { drawSheet(); drawBeside(); if (view.panel !== "chat") drawDock(); }
   const at = d.history.at(-1).state, state = ask.state ? ask.state(structuredClone(at)) : at.flatMap((b) => [ask.set?.[b.id] === undefined ? b : { ...b, t: typeof ask.set[b.id] === "function" ? ask.set[b.id](b.t) : ask.set[b.id] }, ...(ask.after?.[b.id] ?? [])]), ids = ask.ids ?? [...Object.keys(ask.set ?? {}), ...Object.values(ask.after ?? {}).flat().map((b) => b.id)];
   if (view.doc === d && !view.draft && view.at === null) await write(d, at, state, ids, stop); view.writing = null; if (stop()) { if (view.doc === d) redraw([], YOU); return finish("Stopped. Nothing was changed."); }
-  const e = { ...CLAUDE, what: ask.what, ids, state, at: Date.now() }; d.history.push(e); d.said.add(ask.say); view.busy = null; if (view.doc === d && !view.draft && view.at === null) redraw(ids, CLAUDE); finish(ask.reply, e);
+  const e = { ...CLAUDE, what: ask.what, ids, state, at: Date.now() }; d.history.push(e); d.said.add(ask.say); view.busy = null; if (view.doc === d && !view.draft && view.at === null) redraw(ids, CLAUDE); doing.state = "done"; doing.doing = "Done"; if (view.doc === d) drawBeside(); await wait(750); finish(ask.reply, e);
   function finish(reply, did) { d.talk.splice(d.talk.indexOf(doing), 1, { from: "claude", text: reply, did }); view.busy = null; draw(); if (did && view.doc === d && phone.matches) reveal(page.querySelector(`[data-id="${did.ids[0]}"]`)); if (view.panel !== "chat" && did && view.doc === d) toast(did.what, "Undo", () => undo(null, did)); }
 }
 /** Brings a part to where one can see it: on a phone that ends where the chat begins. */
@@ -412,10 +418,10 @@ function drawDock() {
   document.body.classList.toggle("away", !d || ["empty", "loading"].includes(view.state) || (phone.matches && view.panel === "history"));
   if (view.at !== null) { const e = line()[view.at]; el.replaceChildren(h("div", { class: "then" }, face(e), h("span", {}, phone.matches ? day(e) : `${day(e)}, ${clock(e)}`), h("button", { class: "button plain", onclick: () => look(line().length - 1) }, "Back to now"), h("button", { class: "button main", onclick: restore }, "Restore"))); }
   else if (view.draft && !chat) el.replaceChildren(h("div", { class: "then" }, icon("branch"), h("span", { style: "margin-inline-start:4px" }, "Draft"), h("button", { class: "button plain", onclick: () => panel("chat") }, "Ask"), h("button", { class: "button plain", "aria-pressed": String(view.changes), onclick: compare }, "Changes"), h("button", { class: "button main", onclick: merge }, "Merge…")));
-  else if (!chat) el.replaceChildren(h("button", { class: "ask", onclick: () => { panel("chat"); focusWords(); } }, face(CLAUDE), h("span", {}, view.busy === d ? "Claude is changing it" : "Ask for a change"), h("kbd", { class: "desk" }, `${CMD}J`)));
+  else if (!chat) el.replaceChildren(h("button", { class: "ask", onclick: () => { panel("chat"); focusWords(); } }, agent(view.busy === d ? view.doing : view.state === "offline" ? "asleep" : "idle", "who claude alive"), h("span", {}, view.busy === d ? "Claude is changing it" : "Ask for a change"), h("kbd", { class: "desk" }, `${CMD}J`)));
   else {
     const area = h("textarea", { rows: 1, placeholder: "What should change?", "aria-label": "Message to Claude", value: typed, oninput: () => { view.typed = area.value; go.disabled = !area.value.trim(); }, onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); go.click(); } } });
-    const go = view.busy ? h("button", { type: "button", class: "send", "aria-label": "Stop", "data-tip": "Stop", onclick: () => { turnOf++; } }, icon("stop")) : h("button", { class: "send", "aria-label": "Send", disabled: !typed.trim() }, icon("up")), q = view.quote;
+    const go = view.busy ? h("button", { type: "button", class: "send", "aria-label": "Stop", "data-tip": "Stop", onclick: () => { turnOf++; } }, icon("stop")) : h("button", { class: "send", "aria-label": "Send", disabled: !typed.trim() }, icon("send")), q = view.quote;
     el.replaceChildren(h("form", { class: "write", onsubmit: (e) => { e.preventDefault(); const t = area.value; if (!t.trim() || view.busy) return; view.typed = area.value = ""; send(t); focusWords(); } }, area, h("div", { class: "foot" }, h("span", { class: `about${q ? " quoted" : ""}` }, icon(q ? "quote" : TYPES[d.type].icon), h("span", {}, q ? q.text : d.title), q && tool("close", "Leave it out", () => { setQuote(null); drawDock(); focusWords(); })), h("span", { class: "space" }), go)));
     if (focused) { area.focus(); area.setSelectionRange(typed.length, typed.length); }
   }
@@ -432,7 +438,7 @@ function place() {
 new ResizeObserver(() => { if (view.panel === "chat") $("beside").style.paddingBottom = `${$("dock").offsetHeight + (phone.matches ? 28 : 16)}px`; }).observe($("dock"));
 
 // ---- What is selected goes along with a question ----
-const over = h("div", { class: "over", popover: "manual" }, h("button", { class: "button", onpointerdown: (e) => e.preventDefault(), onclick: () => askAbout() }, face(CLAUDE), "Ask for a change", h("kbd", { class: "desk" }, `${CMD}J`)));
+const over = h("div", { class: "over", popover: "manual" }, h("button", { class: "button", onpointerdown: (e) => e.preventDefault(), onclick: () => askAbout() }, agent("idle", "who claude"), "Ask for a change", h("kbd", { class: "desk" }, `${CMD}J`)));
 document.body.append(over);
 const closeOver = () => { if (over.matches(":popover-open")) over.hidePopover(); };
 function setQuote(q) { view.quote = q; if (globalThis.CSS?.highlights) { CSS.highlights.delete("asked"); if (q?.range) CSS.highlights.set("asked", new Highlight(q.range)); } }
@@ -460,7 +466,7 @@ function pick({ hint, list, empty = "Nothing matches" }) {
   const box = dialog(hint, h("div", { style: "display:contents" }, h("label", { class: "finds" }, icon(hint.startsWith("Move") ? "folder" : hint.startsWith("Name") ? "branch" : "search"), field), hits)); fill();
 }
 function find() {
-  const act = () => [view.doc && { say: "Ask for a change", icon: "ask", keys: `${CMD}J`, run: () => { if (view.panel !== "chat") panel("chat"); focusWords(); } }, { say: "New document", icon: "compose", run: () => makeNew() }, view.doc && { say: "History", icon: "history", keys: "H", run: () => { if (view.panel !== "history") panel("history"); } }, view.doc && !view.draft && { say: "New draft…", icon: "branch", run: newDraft }, view.doc && { say: "Move to…", icon: "folder", run: () => move(view.doc) }, { say: getComputedStyle(document.documentElement).colorScheme.includes("dark") && theme === "dark" ? "Light colors" : "Dark colors", icon: theme === "dark" ? "sun" : "moon", run: () => paint(theme === "dark" ? "light" : "dark") }].filter(Boolean);
+  const act = () => [view.doc && { say: "Ask for a change", icon: "ai", keys: `${CMD}J`, run: () => { if (view.panel !== "chat") panel("chat"); focusWords(); } }, { say: "New document", icon: "create", run: () => makeNew() }, view.doc && { say: "History", icon: "history", keys: "H", run: () => { if (view.panel !== "history") panel("history"); } }, view.doc && !view.draft && { say: "New draft…", icon: "plus", run: newDraft }, view.doc && { say: "Move to…", icon: "folder", run: () => move(view.doc) }, { say: getComputedStyle(document.documentElement).colorScheme.includes("dark") && theme === "dark" ? "Light colors" : "Dark colors", icon: theme === "dark" ? "sun" : "moon", run: () => paint(theme === "dark" ? "light" : "dark") }].filter(Boolean);
   pick({ hint: "Search or do something", list: (q) => { const ok = (t) => t.toLowerCase().includes(q.toLowerCase()), found = docs.filter((d) => ok(d.title) || ok(d.folder)).sort((a, b) => since(last(b)) - since(last(a))).map((d) => ({ say: d.title, icon: TYPES[d.type].icon, note: d.folder.replaceAll("/", " / "), run: () => open(d) })), can = act().filter((a) => ok(a.say)); return [...(found.length ? ["Documents", ...found] : []), ...(can.length ? ["Actions", ...can] : [])]; } });
 }
 let toastTimer = 0; function toast(text, act, run) { clearTimeout(toastTimer); $("toast").replaceChildren(h("span", {}, text), act ? h("button", { class: "button plain", onclick: () => { $("toast").classList.remove("on"); run(); } }, act) : ""); $("toast").classList.add("on"); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 5000); }

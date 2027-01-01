@@ -6,7 +6,7 @@ const css = (read("tokens.css") + read("viewer.css")).replace(/url\(([\w.]+)\)/g
 // Each file keeps its own scope, since two of them use the same short names. Only lines about these files are taken out: a document may show code that imports.
 const plain = (f) => read(f).replace(/^import \{[^}]*\} from "\.\/[\w.]+";\n/gm, "").replace(/^export const /gm, "const ");
 const scope = (f, names) => `const { ${names} } = (() => {\n${plain(f)}\nreturn { ${names} };\n})();`;
-const js = [scope("icons.js", "ICONS"), scope("documents.js", "DOCUMENTS, TYPES")].join("\n");
+const js = [scope("icons.js", "ICONS"), scope("ai.js", "ai, MARKS"), scope("documents.js", "DOCUMENTS, TYPES")].join("\n");
 const about = "A viewer for shared documents: a list, one document, its history and drafts, and a chat that changes it. People and an agent edit the same page, and their color shows who changed what. Light and dark, desktop and phone. The documents are examples and the agent is only acted out.";
 const notices = ["geist", "radix-themes", "radix-colors", "phosphor-icons"].map((f) => `${f}\n\n${read(`licenses/${f}.txt`)}`).join("\n\n---\n\n");
 // A new version of the page reloads it. What somebody was writing, and where, comes back.
