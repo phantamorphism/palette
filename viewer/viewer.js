@@ -3,6 +3,7 @@
 // the same steps as anybody's change: a new state, a line in the history, and an undo.
 import { ICONS } from "./icons.js";
 import { ai, MARKS } from "./ai.js";
+import { choose, OPTIONS } from "./choose.js";
 import { DOCUMENTS, TYPES } from "./documents.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +35,7 @@ const YOU = { who: "You", kind: "person" }, CLAUDE = { who: "Claude", kind: "age
 
 // ---- What there is ----
 const docs = DOCUMENTS.map((d) => ({ ...d, drafts: d.drafts ?? {}, talk: [], said: new Set() }));
-const view = { doc: null, draft: null, at: null, changes: false, panel: null, folded: false, listing: true, quote: null, state: null, busy: null, doing: null, mark: new URLSearchParams(location.search).get("mark") ?? "bubble" };
+const view = { doc: null, draft: null, at: null, changes: false, panel: null, folded: false, listing: true, quote: null, state: null, busy: null, doing: null, mark: new URLSearchParams(location.search).get("mark") ?? "piece" };
 const shut = new Set();
 /** The line of changes one is in: the document's own, or a draft's. */
 const line = () => (view.draft ? view.doc.drafts[view.draft].history : view.doc.history);
@@ -77,10 +78,12 @@ let theme = "auto";
 const mine = () => [
   { say: "Light", icon: "sun", tick: theme === "light", run: () => paint("light") }, { say: "Dark", icon: "moon", tick: theme === "dark", run: () => paint("dark") }, { say: "Like this device", icon: "device", tick: theme === "auto", run: () => paint("auto") }, "-",
   "The agent\u2019s mark",
-  ...[["bubble", "Bubble"], ["letter", "Letter a"]].map(([m, t]) => ({ say: t, icon: m, tick: view.mark === m, run: () => { view.mark = m; shown = null; draw(); over.querySelector(".ai").replaceWith(agent("idle", "who claude")); } })), "-",
+  ...OPTIONS.map((o) => ({ say: o.name, icon: o.mark, tick: view.mark === o.mark, run: () => { remark(o.mark); chosen(o.mark); } })), "-",
   "States that are hard to run into",
   { say: "Not connected", icon: "offline", tick: view.state === "offline", run: () => state("offline") }, { say: "Loading", icon: "loading", tick: view.state === "loading", run: () => state("loading") }, { say: "No documents", icon: "blank", tick: view.state === "empty", run: () => state("empty") },
 ];
+/** Another candidate for the agent's mark, everywhere at once. */
+function remark(m) { view.mark = m; shown = null; draw(); over.querySelector(".ai").replaceWith(agent("idle", "who claude")); }
 function paint(t) { theme = t; document.documentElement.style.colorScheme = t === "auto" ? "" : t; }
 function state(s) { view.state = view.state === s ? null : s; if (s === "empty") close(); if (phone.matches) view.listing = false; draw(); }
 function fold_(on) { view.folded = on; document.body.classList.remove("peeking"); draw(); }
@@ -490,5 +493,6 @@ setInterval(() => { if (!document.querySelector(".menu, dialog") && !document.ac
 
 document.body.classList.add("still"); if (!phone.matches) view.listing = false;
 open(docs[0]); if (phone.matches) { view.listing = false; draw(); }
+const chosen = choose(h, drawn, view.mark, remark);
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("still")));
 globalThis.viewer = { view, open: (name, draft) => open(docs.find((d) => d.name === name), draft), panel, paint };

@@ -2,11 +2,11 @@
 // The screen itself needs none of this: serve this folder as it is.
 import { readFileSync, writeFileSync } from "node:fs";
 const read = (f, as = "utf8") => readFileSync(new URL(f, import.meta.url), as);
-const css = (read("tokens.css") + read("viewer.css")).replace(/url\(([\w.]+)\)/g, (_, f) => `url(data:font/woff2;base64,${read(f, "base64")})`);
+const css = (read("tokens.css") + read("viewer.css") + read("choose.css")).replace(/url\(([\w.]+)\)/g, (_, f) => `url(data:font/woff2;base64,${read(f, "base64")})`);
 // Each file keeps its own scope, since two of them use the same short names. Only lines about these files are taken out: a document may show code that imports.
-const plain = (f) => read(f).replace(/^import \{[^}]*\} from "\.\/[\w.]+";\n/gm, "").replace(/^export const /gm, "const ");
+const plain = (f) => read(f).replace(/^import \{[^}]*\} from "\.\/[\w.]+";\n/gm, "").replace(/^export (?=const |function )/gm, "");
 const scope = (f, names) => `const { ${names} } = (() => {\n${plain(f)}\nreturn { ${names} };\n})();`;
-const js = [scope("icons.js", "ICONS"), scope("ai.js", "ai, MARKS"), scope("documents.js", "DOCUMENTS, TYPES")].join("\n");
+const js = [scope("icons.js", "ICONS"), scope("ai.js", "ai, MARKS"), scope("choose.js", "choose, OPTIONS"), scope("documents.js", "DOCUMENTS, TYPES")].join("\n");
 const about = "A viewer for shared documents: a list, one document, its history and drafts, and a chat that changes it. People and an agent edit the same page, and their color shows who changed what. Light and dark, desktop and phone. The documents are examples and the agent is only acted out.";
 const notices = ["geist", "radix-themes", "radix-colors", "phosphor-icons"].map((f) => `${f}\n\n${read(`licenses/${f}.txt`)}`).join("\n\n---\n\n");
 // A new version of the page reloads it. What somebody was writing, and where, comes back.

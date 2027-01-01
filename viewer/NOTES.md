@@ -60,11 +60,24 @@ Linear is followed in its habits only: a list dimmer than the content, an inset 
 
 **The agent's mark isn't chosen yet.** What is drawn here is a candidate that stands in, and Palette has no mark of its own: its agents show a letter. Don't take one over from here until a choice is written down in this place.
 
-The candidate is ours: a speech bubble with three round corners and one sharp one, the shape of the flag that carries its name where it types. Its eyes are that shape again. Only the eyes move: waiting it blinks, thinking it looks up, writing it follows the line, done it is glad, not connected they are shut. With reduced motion each state is a still. The menu under "You" also has the other candidate, the same bubble turned round into a letter a.
+### What the icon is for
+
+It marks the one in the document that isn't a person. People meet it where they ask for a change, beside everything that it changed, and while it works. At that moment it has to say: you can ask here, this was the AI, it works in your page and doesn't only talk, it is busy or it is done, and it is nobody else's. It must not pass for a person, a pet, another company's AI, or a button for something else.
+
+| Candidate | It means | Why that shape | Where it falls short |
+|---|---|---|---|
+| Piece | What you ask for ends up in your page | A page with a place open in it, and a speech bubble that fits there | Has to be learned: at first an L, or a tile with a badge |
+| Line | A line of its own, among yours | A page with text, and one line in the agent's color | Text more than somebody; close to a document icon |
+| Bubble | Somebody you talk to | A speech bubble with eyes | Says nothing about the page. Two eyes on a round shape is Grok Bot's face too, and Claude's mascot is near |
+| Letter a | Nothing beyond the letter | The bubble turned round happened to be one | Looks like a person called A; its states hardly show |
+
+All four have one sharp corner and three round ones, so the other icons stay as they are whichever is chosen. What is yours is ink and what is the agent's is orange, which the states use: its part is held up, comes in bit by bit, and is in.
+
+Drawn and dropped: an ampersand (humans&, an AI company, goes by it), a flag (means report), two pointers (read as resize), an editor's caret (reads as compasses or an A), one page in two halves (a bank), two tall oval eyes (Phantom), a comma (Vodafone), a square with eyes (Claude's mascot), quotation marks as eyes (Google Hangouts). Judged by eye and by two helpers who hadn't seen the brief. Nobody has searched the trademark registers.
+
+`choose.js` and `choose.css` are the strip for choosing. They go when one is chosen.
 
 **Everything else** keeps the drawing that people know, redrawn on 16 by 16 in lines of one thickness. What holds something has the mark's corner: sharp at the bottom left, round elsewhere. One drawing has one meaning and the other way round, so a few changed what they show: a new document was a pencil, an app was a tick box, comparing was a plus and minus, following the device was a striped circle.
-
-Left out because they come too close to somebody: two tall oval eyes (Phantom), a comma (Vodafone), a square with eyes (Claude's own mascot), quotation marks as eyes (Google Hangouts). This was judged by eye. Nobody has searched the trademark registers.
 
 ## What is pretend
 

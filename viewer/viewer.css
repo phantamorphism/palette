@@ -52,9 +52,17 @@ kbd { font: 500 11px/18px var(--sans); color: var(--ink-3); min-width: 18px; pad
 .ai[data-state=done] .glad, .ai[data-state=asleep] .shut { opacity: 1; } .ai:is([data-state=done], [data-state=asleep]):has(.glad) .eyes { opacity: 0; }
 /* The letter thinks by turning what is in it. */
 .ai[data-mark=letter][data-state=thinking] .eyes { transform: none; animation: turn 1.6s var(--ease) infinite; } .ai[data-mark=letter][data-state=thinking] .eyes > * { animation: none; } @keyframes turn { to { transform: rotate(360deg); } } .ai[data-mark=letter][data-state=done] .eyes { transform: scale(1.18); } .ai[data-mark=letter][data-state=writing] .eyes { translate: 0 -2px; } .ai[data-mark=letter][data-state=asleep] .eyes > * { transform: scaleY(.3); }
+/* The ones made of two parts: what is yours in ink, and what is the agent's in its color. What it does shows in how its part lies to yours. */
+.ai .mine { fill: var(--mine, var(--ink)); } .ai .part, .ai .whole { fill: currentColor; } .ai .part { transition: transform var(--in) var(--ease); } .ai .whole { opacity: 0; } .ai .text { fill: none; stroke: var(--eye); stroke-width: 2.4; stroke-linecap: round; } .ai[data-state=asleep] .part { color: light-dark(#bcbbb5, #82827c); }
+/* The piece: thinking it is held up out of its place, writing it fills the place bit by bit, done the page is whole. */
+.ai[data-mark=piece] .part { transform-origin: 13.400px 10.600px; } .ai[data-mark=piece][data-state=thinking] .part { transform: translate(3px, -3px); animation: lift .9s ease-in-out infinite alternate; } @keyframes lift { from { transform: none; } to { transform: translate(3.600px, -3.600px); } }
+.ai[data-mark=piece][data-state=writing] .part { transform: scale(.55); animation: set 1.3s steps(5, jump-none) infinite; } @keyframes set { from { transform: scale(.25); } 80%, to { transform: none; } } .ai[data-mark=piece][data-state=done] .whole { opacity: 1; }
+/* The line: thinking it is short and looks for its place, writing it gets longer, done it goes all the way. */
+.ai[data-mark=line] .run { width: 11px; transition: width var(--in) var(--ease); } .ai[data-mark=line]:is([data-state=thinking], [data-state=asleep]) .run { width: 7px; } .ai[data-mark=line][data-state=thinking] .part { transform: translate(9px, 0); animation: seek .8s ease-in-out infinite alternate; } @keyframes seek { from { transform: none; } to { transform: translate(9px, 0); } }
+.ai[data-mark=line][data-state=writing] .run { width: 10px; animation: type 1.3s steps(5, jump-none) infinite; } @keyframes type { from { width: 7px; } 85%, to { width: 16px; } } .ai[data-mark=line][data-state=done] .run { width: 16px; }
 .dock .ask .ai, .over .ai { width: 20px; height: 20px; } .doing .ai { width: 18px; height: 18px; }
 /* Among other drawings it is one of them. */
-:is(.menu, .hit, .asks) .ai { --eye: var(--raised); color: var(--mark); }
+:is(.menu, .hit, .asks) .ai { --eye: var(--raised); --mine: currentColor; color: var(--mark); } :is(.menu, .hit, .asks) .ai[data-mark=line] .part { color: var(--raised); }
 .face.big { width: 24px; height: 24px; font-size: 12px; }
 .busy { width: 7px; height: 7px; border-radius: 50% 50% 50% 1px; background: var(--who); flex: none; animation: busy 1.1s ease-in-out infinite alternate; }
 @keyframes busy { to { opacity: .3; transform: scale(.7); } }
