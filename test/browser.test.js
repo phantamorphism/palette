@@ -329,6 +329,8 @@ test("composer and log: Enter sends, Shift and Enter doesn't, Stop stops, and th
   assert.ok(!(await atEnd()));
   await jump.click();
   assert.ok(await atEnd());
+  // On a slow machine the answer can be over by now. Then what was typed too early is the next question, and that is stopped.
+  await page.getByRole("textbox", { name: "Message" }).press("Enter");
   await stop.click();
   await page.getByText("Stopped.").waitFor();
   assert.equal(await focused(page), "Message");
