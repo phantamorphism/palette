@@ -4,6 +4,14 @@
 
 Copy `dist/palette.css` and `dist/palette.js` next to your page, or install the package. There is nothing to build and nothing else to load.
 
+A project of yours installs it from GitHub, by its version. npm 12 also wants the line `allow-git=root` in `.npmrc`:
+
+```sh
+npm install -D --allow-git=all "@phantamorphism/palette@github:phantamorphism/palette#v0.2.0"
+```
+
+[This](https://github.com/phantamorphism/workerd-desktop/tree/main/.github/actions/versions) brings in small new versions by itself.
+
 For its own letters, Geist, add `dist/fonts.css` with the `dist/fonts/` folder beside it: `<link rel="stylesheet" href="fonts.css">`. Without it the system's letters stand in. The files hold the letters of Western Europe, so any other letter comes from the system too. Keep `dist/licenses/` with what you copy.
 
 ```html
