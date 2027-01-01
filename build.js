@@ -52,8 +52,8 @@ const inline = (s) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 function examples() {
   const all = parts(), list = tokens(), groups = [...new Set(all.map((p) => p.group))];
-  const nav = `<ul class="ui-list"><li><a class="ui-item" href="#tokens"><span class="ui-item-text">Tokens</span></a></li></ul>${groups.map((g) => `<p class="ui-soft ui-small navtitle">${escape(g)}</p><ul class="ui-list">${all.filter((p) => p.group === g).map((p) => `<li><a class="ui-item" href="#${p.id}"><span class="ui-item-text">${escape(p.title)}</span></a></li>`).join("")}</ul>`).join("")}`;
-  const swatch = (t) => (/^(light-dark|color-mix|var\(--ui-(field|line))/.test(t.value) ? `<i class="swatch" style="background:var(${t.name})"></i>` : t.name.startsWith("--ui-round") ? `<i class="swatch" style="border-radius:var(${t.name})"></i>` : "");
+  const nav = `<ul class="ui-list"><li><a class="ui-item" href="#tokens"><span class="ui-item-text">Tokens</span></a></li></ul>${groups.map((g) => `<p class="ui-label navtitle">${escape(g)}</p><ul class="ui-list">${all.filter((p) => p.group === g).map((p) => `<li><a class="ui-item" href="#${p.id}"><span class="ui-item-text">${escape(p.title)}</span></a></li>`).join("")}</ul>`).join("")}`;
+  const swatch = (t) => (/^(light-dark|color-mix|transparent)/.test(t.value) ? `<i class="swatch" style="background:var(${t.name})"></i>` : t.name.startsWith("--ui-round") ? `<i class="swatch" style="border-radius:var(${t.name})"></i>` : "");
   const table = [...new Set(list.map((t) => t.group))].map((g) => `<details class="ui-group"${/stand on|meaning/.test(g) ? " open" : ""}><summary class="ui-item">${escape(g)}</summary><table class="ui-table"><tr><td></td><th>Token</th><th>For</th></tr>${list.filter((t) => t.group === g).map((t) => `<tr><td>${swatch(t)}</td><td><code class="ui-mono">${t.name}</code></td><td>${escape(t.about)}</td></tr>`).join("")}</table></details>`).join("");
   const sections = all.map((p) => `<section id="${p.id}" class="part"><h2 class="ui-title">${escape(p.title)}</h2><p class="about">${inline(p.about)}</p><div class="live">${p.code}</div><details class="code"><summary>Code</summary><pre class="ui-code" tabindex="0">${escape(p.code)}</pre></details></section>`).join("\n");
   return read("examples/index.html").replace("<!--NAV-->", () => nav).replace("<!--TOKENS-->", () => table).replace("<!--PARTS-->", () => sections);
@@ -81,6 +81,8 @@ export function build() {
   fs.writeFileSync(at("dist/palette.css"), css);
   fs.writeFileSync(at("dist/palette.js"), script(css));
   fs.writeFileSync(at("dist/llms.txt"), forAgents());
+  fs.copyFileSync(at("src/fonts.css"), at("dist/fonts.css"));
+  for (const d of ["fonts", "licenses"]) fs.cpSync(at(d === "fonts" ? "src/fonts" : d), at("dist", d), { recursive: true });
   fs.writeFileSync(at("dist/examples/index.html"), examples());
   for (const f of ["page.css", "page.js", "workspace.html", "workspace.js"]) fs.copyFileSync(at("examples", f), at("dist/examples", f));
 }

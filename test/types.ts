@@ -1,5 +1,5 @@
 // Only compiled, never run: what the types should allow, and what they shouldn't.
-import { ask, colorOf, h, icon, toast, useStyles } from "@phantamorphism/palette";
+import { ask, colorOf, find, h, icon, toast, useStyles } from "@phantamorphism/palette";
 
 const panel = h("ui-panel", { heading: "Chat", float: true, "onui-close": () => {} }, h("p", {}, "Hello", null, false, 3));
 panel.show();
@@ -13,6 +13,10 @@ const name = await ask({ title: "Name", body: [icon("edit")], run: async (data) 
 if (typeof name === "string") name.trim();
 // @ts-expect-error: a question has a title
 await ask({ text: "?" });
+const row = await find({ hint: "Go to", list: async (typed) => ["Documents", { name: typed, id: 3 }] });
+const id: number | undefined = row?.id;
+// @ts-expect-error: a row has a name
+await find({ hint: "Go to", list: () => [{ note: "Plans" }] });
 const color: string = colorOf("Ada");
 useStyles(document.createElement("div").attachShadow({ mode: "open" }));
-export { color, sure };
+export { color, id, sure };

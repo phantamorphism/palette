@@ -11,7 +11,7 @@ class Log extends Base {
     useStyles(root);
     styled(root, `*{box-sizing:border-box}:host{position:relative;display:flex;flex-direction:column;min-height:0}:host([hidden]){display:none}
 #box{flex:1;min-height:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;border-radius:inherit}#box:focus-visible{outline-offset:-2px}#in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-gap,var(--ui-space-4));padding:var(--ui-space-3) var(--ui-space-4)}
-#jump{position:absolute;bottom:10px;left:50%;translate:-50% 0;border-radius:50%;box-shadow:var(--ui-shadow)}`);
+#jump{position:absolute;bottom:10px;left:50%;translate:-50% 0;border-radius:50%;border-color:transparent;background:var(--ui-field);box-shadow:var(--ui-shadow)}`);
     this.#box = h("div", { id: "box", tabindex: "0", role: "log", onscroll: () => this.#look() }, h("div", { id: "in" }, h("slot")));
     this.#jump = h("button", { id: "jump", type: "button", class: "ui-button ui-only", hidden: true, onclick: () => { this.toEnd(); this.#box.focus({ preventScroll: true }); } }, icon("end"));
     root.append(this.#box, this.#jump);

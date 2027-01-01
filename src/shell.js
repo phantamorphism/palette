@@ -1,4 +1,4 @@
-// The frame of an app: a side that folds away, the main part, and room for a panel. On a narrow screen the side and the panel lie over the main part.
+// The frame of an app: a side that folds away, the main part as a sheet on the ground, and room for a panel. On a narrow screen the side and the panel lie over the main part.
 import { Base, catchUp, define, flag, h, reflect, say, styled, words } from "./base.js";
 
 class Shell extends Base {
@@ -8,12 +8,14 @@ class Shell extends Base {
     super();
     const root = this.attachShadow({ mode: "open" });
     styled(root, `*{box-sizing:border-box}:host{display:block;height:100%;min-height:0;color:var(--ui-text)}:host([hidden]){display:none}
-#all{position:relative;display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr) auto;height:100%;overflow:hidden}
-#side{grid-area:1/1;width:var(--ui-side,264px);min-height:0;overflow:auto;background:var(--ui-surface);border-inline-end:1px solid var(--ui-line)}#main,#panel{min-width:0;min-height:0}#panel{grid-area:1/3;pointer-events:none}::slotted([slot=panel]){pointer-events:auto}#main{grid-area:1/2;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}::slotted(*){box-sizing:border-box}::slotted([slot=side]){min-height:100%}
-#shade{display:none;position:absolute;inset:0;z-index:3;background:var(--ui-shade)}
-:host([data-side=none]) #side{display:none}:host([data-side=strip]) #side{grid-area:1/1;width:64px;scrollbar-width:none}
+#all{position:relative;display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr) auto;height:100%;overflow:hidden;background:var(--ui-surface)}
+#side{--w:var(--ui-side,248px);grid-area:1/1;width:var(--w);min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ui-line) transparent}#main,#panel{min-width:0;min-height:0}#panel{grid-area:1/3;pointer-events:none}::slotted([slot=panel]){pointer-events:auto}::slotted(*){box-sizing:border-box}::slotted([slot=side]){min-height:100%}
+#main{grid-area:1/2;z-index:1;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);margin:var(--ui-space-2);margin-inline-start:0;overflow:hidden;border-radius:var(--ui-round-card);background:var(--ui-page);box-shadow:var(--ui-shadow-sheet)}
+#shade{display:none;position:absolute;inset:0;z-index:3;background:var(--ui-shade)}@keyframes in{from{opacity:0}}@keyframes side{from{translate:calc(-100%*var(--way,1)) 0}}
+:host([data-side=none]) #side{visibility:hidden;margin-inline-start:calc(-1*var(--w))}:host([data-side=none]) #main{margin-inline-start:var(--ui-space-2)}#all.bare #side{display:none}:host([data-side=strip]) #side{--w:56px;scrollbar-width:none}
+.moves #side{transition:margin var(--ui-time-move) var(--ui-ease),width var(--ui-time-move) var(--ui-ease)}.moves #main{transition:margin var(--ui-time-move) var(--ui-ease)}
 .over #panel{grid-area:auto;position:absolute;z-index:2;inset-block:0;inset-inline-end:0;max-width:100%}.over ::slotted([slot=panel]){box-shadow:var(--ui-shadow)}
-.narrow #side{grid-area:auto;position:absolute;z-index:4;inset-block:0;inset-inline-start:0;width:min(var(--ui-side,264px) + 20px,86%);box-shadow:var(--ui-shadow)}.narrow.drawer #shade{display:block}.narrow #panel{inset-inline:0}.narrow ::slotted([slot=panel]){--ui-panel:100%}`);
+.narrow #main{margin:0!important;border-radius:0;box-shadow:none}.narrow #side{grid-area:auto;position:absolute;z-index:4;inset-block:0;inset-inline-start:0;width:min(var(--ui-side,248px) + 40px,86%);margin:0!important;transition:none;background:var(--ui-surface);box-shadow:var(--ui-shadow)}:host(:dir(rtl)){--way:-1}.narrow.drawer #side{animation:side var(--ui-time-move) var(--ui-ease)}.narrow.drawer #shade{display:block;animation:in var(--ui-time)}.narrow #panel{inset-inline:0}.narrow ::slotted([slot=panel]){--ui-panel:100%;--from:0 24px}`);
     this.#slots = { side: h("slot", { name: "side" }), panel: h("slot", { name: "panel" }) };
     this.#side = h("div", { id: "side", part: "side" }, this.#slots.side);
     this.#main = h("div", { id: "main" }, h("slot"));
@@ -25,6 +27,8 @@ class Shell extends Base {
     });
     this.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.#drawer && !e.defaultPrevented) { e.preventDefault(); this.#shut(); } });
     this.#slots.side.addEventListener("slotchange", () => this.#draw());
+    // What scrolls in the main part is yours. Once it has moved, a bar over it gets its line.
+    this.#main.addEventListener("scroll", (e) => this.toggleAttribute("data-scrolled", e.target.scrollTop > 2), { capture: true, passive: true });
   }
   connectedCallback() {
     catchUp(this, "folded", "fold", "remember");
@@ -32,6 +36,8 @@ class Shell extends Base {
     this.#size ??= new ResizeObserver(([{ contentRect: { width } }]) => this.#fit(width));
     this.#size.observe(this);
     this.#fit(this.clientWidth);
+    // It starts where it is, and moves from then on.
+    requestAnimationFrame(() => requestAnimationFrame(() => this.#side.parentNode.classList.add("moves")));
   }
   disconnectedCallback() { this.#size.disconnect(); }
   attributeChangedCallback() { if (this.isConnected) this.#draw(); }
@@ -59,6 +65,7 @@ class Shell extends Base {
     const there = this.#slots.side.assignedElements().length > 0;
     const shows = !there ? "none" : this.#narrow ? (this.#drawer ? "open" : "none") : !this.folded ? "open" : this.fold === "strip" ? "strip" : "none";
     const lost = shows === "none" && this.querySelector("[slot=side]")?.matches(":focus-within");
+    this.#side.parentNode.classList.toggle("bare", !there);
     if (this.getAttribute("data-side") !== shows) this.setAttribute("data-side", shows);
     for (const b of this.querySelectorAll("[data-ui-fold]")) b.setAttribute("aria-expanded", String(shows === "open"));
     if (lost) [...this.querySelectorAll("[data-ui-fold]")].find((b) => !b.closest("[slot=side]"))?.focus();

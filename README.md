@@ -24,7 +24,8 @@ Choose a look at the top: its own, or those of artifacts, Cell and System models
 | [docs/use.md](docs/use.md) | How to use it, in a page, in a shadow root and with React |
 | [dist/llms.txt](dist/llms.txt) | Everything in one file for an agent: the rules, the tokens and every example |
 | [docs/choices.md](docs/choices.md) | Why it is like this, and what it leaves out |
+| [docs/changes.md](docs/changes.md) | What changed, name by name |
 | [docs/inventory.md](docs/inventory.md) | What the three projects had before |
 | [AGENTS.md](AGENTS.md) | Changing it |
 
-MIT licence.
+MIT licence. The colors come from Radix Colors, the sizes from Radix Themes, the icons from Phosphor and the letters are Geist: their licences are in [licenses/](licenses/).

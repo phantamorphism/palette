@@ -2,12 +2,13 @@
    It asks for Schibsted Grotesk and JetBrains Mono and doesn't load them: the page does. */
 :root {
   --ui-page: light-dark(#dcdad5, #1c1b1f); --ui-surface: light-dark(#ffffff, #2a282e); --ui-field: light-dark(#ffffff, #2a282e);
-  --ui-text: light-dark(#17161a, #f7f5f2); --ui-soft: light-dark(#524e54, #b3aeb8); --ui-line: light-dark(#c4c0b9, #46434b); --ui-edge: light-dark(#7d776f, #85818b);
+  --ui-text: light-dark(#17161a, #f7f5f2); --ui-soft: light-dark(#524e54, #b3aeb8); --ui-faint: light-dark(#524e54, #b3aeb8); --ui-mark: light-dark(#524e54, #b3aeb8); --ui-line: light-dark(#c4c0b9, #46434b); --ui-edge: light-dark(#7d776f, #85818b);
   --ui-accent: light-dark(#17161a, #f7f5f2); --ui-on-accent: light-dark(#ffffff, #1c1b1f); --ui-focus: light-dark(#1f5bff, #5a8bff);
   --ui-ok: light-dark(#00633f, #1fc988); --ui-wait: light-dark(#704700, #ffbe2e); --ui-bad: light-dark(#a32411, #ff8a6e);
   --ui-who-1: light-dark(#8e1044, #ff7fbb); --ui-who-2: light-dark(#143fb5, #8aabff); --ui-who-3: light-dark(#87240c, #ff8a6e); --ui-who-4: light-dark(#5c1cae, #bd95ff);
   --ui-who-5: light-dark(#064d5b, #30c5da); --ui-who-6: light-dark(#614000, #ffbe2e); --ui-who-7: light-dark(#701f75, #e59bea); --ui-who-8: light-dark(#064f32, #1fc988);
-  --ui-font: "Schibsted Grotesk", system-ui, sans-serif; --ui-mono: "JetBrains Mono", ui-monospace, monospace;
-  --ui-size-text: 16px; --ui-size-small: 14px; --ui-size-title: 18px; --ui-size-head: 27px; --ui-weight-control: 600; --ui-weight-strong: 700;
-  --ui-size-control: 44px; --ui-size-icon: 20px; --ui-side: 320px; --ui-panel: 348px; --ui-round: 12px; --ui-round-small: 8px; --ui-round-card: 18px;
+  --ui-font: "Schibsted Grotesk", system-ui, sans-serif; --ui-font-head: var(--ui-font); --ui-mono: "JetBrains Mono", ui-monospace, monospace; --ui-weight-control: 600; --ui-weight-strong: 700; --ui-weight-head: 700;
+  --ui-size-text: 16px; --ui-size-read: 16px; --ui-size-small: 14px; --ui-size-title: 18px; --ui-size-head: 27px;
+  --ui-size-control: 44px; --ui-size-field: 44px; --ui-size-icon: 20px; --ui-side: 320px; --ui-panel: 348px; --ui-round: 12px; --ui-round-small: 8px; --ui-round-card: 18px; --ui-round-button: 12px;
 }
+:root, [data-theme] { --ui-button: var(--ui-field); --ui-button-edge: var(--ui-line) }

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workspace, an example of Palette</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../palette.css">
 <link rel="stylesheet" id="look" disabled href="../../looks/cell.css">
 <link rel="stylesheet" href="page.css">
@@ -17,12 +18,12 @@
   <nav slot="side" class="pad" aria-label="Documents" id="side"></nav>
   <div class="main">
     <header class="ui-bar" id="bar">
-      <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Documents" title="Documents"><ui-icon name="side"></ui-icon></button>
+      <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Documents" data-ui-tip="Documents"><ui-icon name="side"></ui-icon></button>
       <h1 class="ui-title" id="title"></h1>
       <select class="ui-input" id="looks" aria-label="Look"></select>
-      <button class="ui-button ui-plain ui-only" id="theme" aria-label="Light or dark" title="Light or dark"><ui-icon name="moon"></ui-icon></button>
-      <button class="ui-button ui-plain ui-only" id="more" aria-label="More" title="More"><ui-icon name="more"></ui-icon></button>
-      <button class="ui-button ui-main" id="talk" aria-label="Chat" aria-pressed="false"><ui-icon name="chat"></ui-icon>Chat</button>
+      <button class="ui-button ui-plain ui-only" id="theme" aria-label="Light or dark" data-ui-tip="Light or dark"><ui-icon name="moon"></ui-icon></button>
+      <button class="ui-button ui-plain ui-only" id="more" aria-label="More" data-ui-tip="More"><ui-icon name="more"></ui-icon></button>
+      <button class="ui-button ui-plain" id="talk" aria-label="Chat" aria-pressed="false"><ui-icon name="chat"></ui-icon>Chat</button>
       <ui-menu for="more" align="end">
         <button id="rename"><ui-icon name="edit"></ui-icon>Rename</button>
         <button id="float" aria-checked="false">Chat floats</button>
@@ -32,7 +33,10 @@
         <button class="ui-danger" id="remove"><ui-icon name="trash"></ui-icon>Delete</button>
       </ui-menu>
     </header>
-    <main class="scroll" id="stage"></main>
+    <div class="main stage">
+      <main class="scroll" id="stage"></main>
+      <div class="ask"><button class="ui-ask" id="ask"><ui-avatar name="Claude" kind="agent" style="--ui-avatar: 20px"></ui-avatar><span>Ask for a change</span><kbd class="ui-key" id="ask-key"></kbd></button></div>
+    </div>
   </div>
   <ui-panel slot="panel" id="chat" heading="Chat" flush>
     <ui-log label="Chat" id="log"></ui-log>

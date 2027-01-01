@@ -4,6 +4,8 @@
 
 Copy `dist/palette.css` and `dist/palette.js` next to your page, or install the package. There is nothing to build and nothing else to load.
 
+For its own letters, Geist, add `dist/fonts.css` with the `dist/fonts/` folder beside it: `<link rel="stylesheet" href="fonts.css">`. Without it the system's letters stand in. The files hold the letters of Western Europe, so any other letter comes from the system too. Keep `dist/licenses/` with what you copy.
+
 ```html
 <link rel="stylesheet" href="palette.css">
 <script type="module" src="palette.js"></script>
@@ -25,9 +27,11 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 - Classes and elements start with `ui-`, tokens with `--ui-`, and so do events: `ui-send`, `ui-select`, `ui-open`, `ui-close`, `ui-stop`, `ui-fold`, `ui-follow`. What an event says is in `event.detail`.
 - No color, size or font of your own where a token says the same.
 - Say what a thing is in ARIA and it looks that way: `aria-current` on the open row, `aria-pressed` on a button that stays down, `aria-busy` on one that works.
-- A button with only an icon needs an `aria-label`.
+- A button with only an icon needs an `aria-label`. `data-ui-tip` shows the same words to whoever uses a mouse or the keyboard, and `data-ui-keys` the key that does it too. Don't put anything there that isn't said elsewhere: a finger never sees it.
+- One main button in a place, if any. Everything else is quiet until it is pointed at.
+- `--ui-agent` belongs to the agent: its face, its name on what it writes, what it is doing now. Nothing else is orange, and no words are set in it.
 - The elements never add, move or remove what you put in them, only say what it is. The one exception is `ui-field`, which adds its mistake at the end.
-- Text goes in as text. `h()`, `ask()` and `toast()` never read markup.
+- Text goes in as text. `h()`, `ask()`, `find()` and `toast()` never read markup.
 
 ## A look of your own
 
@@ -54,16 +58,19 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 
 ## Tokens
 
-- `--ui-page`: The page itself
-- `--ui-surface`: Beside or under the page: a side, a quoted part, a message of yours
-- `--ui-field`: Inside a field, a menu or a dialog
+- `--ui-page`: The sheet: what somebody came to read or work on
+- `--ui-surface`: The ground under the sheet, with the side and the panels on it
+- `--ui-field`: Raised over both: a menu, a dialog, and the inside of a field
 - `--ui-text`: Text
-- `--ui-soft`: Text that matters less, and quiet icons
-- `--ui-line`: A line between things, and the edge of a button
+- `--ui-soft`: Text that matters less, and buttons without an edge
+- `--ui-faint`: The faintest that still reads: times, hints, labels over a list. Not on what is picked
+- `--ui-mark`: Drawings beside words, never words
+- `--ui-line`: A line between things
 - `--ui-edge`: The edge of a field. At least 3:1 on what is around it
-- `--ui-accent`: The one strong button, and what is chosen
+- `--ui-accent`: The one strong button, and what is chosen. Ink, since a color means somebody
 - `--ui-on-accent`: Text on the accent
-- `--ui-focus`: The ring on what has the keyboard
+- `--ui-focus`: You: the ring on what has the keyboard, the caret, and what you select
+- `--ui-agent`: An agent: its mark, and what it is doing. Never words
 - `--ui-ok`: It works, it runs, it is done
 - `--ui-wait`: It takes a while, or needs a look
 - `--ui-bad`: It failed, or it takes something away
@@ -76,20 +83,24 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-who-6`: one of eight, picked by colorOf(name)
 - `--ui-who-7`: one of eight, picked by colorOf(name)
 - `--ui-who-8`: one of eight, picked by colorOf(name)
-- `--ui-font`: Everything that isn't code
+- `--ui-font`: Everything that isn't code. fonts.css loads Geist, and without it the system's own stands in
+- `--ui-font-head`: The title of a page or a document, and nothing else
 - `--ui-mono`: Code, paths and logs
 - `--ui-size-small`: Hints, times and counts
-- `--ui-size-text`: Text and controls
+- `--ui-size-text`: Text and controls of the frame
+- `--ui-size-read`: What people read: messages, prose, what is typed. A document sets it to 16px or more
 - `--ui-size-title`: The title of a panel, a dialog or a section
 - `--ui-size-head`: The title of a page
 - `--ui-leading`: Height of a line of text
 - `--ui-weight-control`: Text on a button
 - `--ui-weight-strong`: Names and titles
-- `--ui-size-control`: Height of a button or a field with a mouse
-- `--ui-size-touch`: The same with a finger
+- `--ui-weight-head`: The title of a page
+- `--ui-size-control`: Height of a button or a row with a mouse
+- `--ui-size-field`: Height of a field, and of the buttons that answer a form or a dialog
+- `--ui-size-touch`: Both with a finger
 - `--ui-size-icon`: An icon
 - `--ui-space-1`: Inside one thing
-- `--ui-space-2`: Between things that belong together
+- `--ui-space-2`: Between things that belong together, and around the sheet
 - `--ui-space-3`: one of eight, picked by colorOf(name)
 - `--ui-space-4`: Around the content of a panel or a card
 - `--ui-space-5`: Between sections
@@ -97,10 +108,14 @@ Safari 17.5, Chrome 123, Firefox 125, or later: the first with `light-dark()` an
 - `--ui-side`: Width of the side of a shell
 - `--ui-panel`: Width of a panel
 - `--ui-round-small`: Corners of a mark or a row in a menu
-- `--ui-round`: Corners of a button, a field or a row
-- `--ui-round-card`: Corners of a card, a menu, a dialog or a message
-- `--ui-shadow`: Under what floats over the page
-- `--ui-time`: How long a change of color or place takes. 0s for people who ask for less movement
+- `--ui-round`: Corners of a field or a row
+- `--ui-round-card`: Corners of the sheet, a card, a menu, a dialog or a message
+- `--ui-round-button`: Corners of a button, a tab or a chip
+- `--ui-shadow`: Around and under what floats over the page
+- `--ui-shadow-sheet`: Around what lies on the ground: the sheet, a card
+- `--ui-time`: How long a change of color takes, or something small that comes. 0s for people who ask for less movement
+- `--ui-time-move`: How long something large takes to move
+- `--ui-ease`: How it moves: at once, and then it settles
 - `--ui-button`: Inside a button
 - `--ui-button-edge`: The edge of a button
 - `--ui-hover`: Over what is there, under the mouse
@@ -124,14 +139,14 @@ For anything that does something. One `ui-main` in a group, and the rest quiet. 
 
 ## Icon button
 
-Where there is no room for words and the drawing is well known. Always give it an `aria-label`, and the same as `title` for whoever uses a mouse.
+Where there is no room for words and the drawing is well known. Always give it an `aria-label`. `data-ui-tip` shows the same to whoever uses a mouse, and `data-ui-keys` the key that does it too.
 
 ```html
 <div class="ui-row">
-  <button class="ui-button ui-only" aria-label="Add" title="Add"><ui-icon name="plus"></ui-icon></button>
-  <button class="ui-button ui-plain ui-only" aria-label="Settings" title="Settings"><ui-icon name="sliders"></ui-icon></button>
-  <button class="ui-button ui-plain ui-only" aria-label="Chat" title="Chat" aria-pressed="true"><ui-icon name="chat"></ui-icon></button>
-  <button class="ui-button ui-main ui-only" aria-label="Send" title="Send"><ui-icon name="send"></ui-icon></button>
+  <button class="ui-button ui-only" aria-label="Add" data-ui-tip="Add"><ui-icon name="plus"></ui-icon></button>
+  <button class="ui-button ui-plain ui-only" aria-label="Settings" data-ui-tip="Settings" data-ui-keys=","><ui-icon name="sliders"></ui-icon></button>
+  <button class="ui-button ui-plain ui-only" aria-label="Chat" data-ui-tip="Chat" data-ui-keys="Ctrl J" aria-pressed="true"><ui-icon name="chat"></ui-icon></button>
+  <button class="ui-button ui-main ui-only" aria-label="Send" data-ui-tip="Send"><ui-icon name="send"></ui-icon></button>
 </div>
 ```
 
@@ -208,6 +223,27 @@ For what is done now and then, so it needn't stand in a bar. Arrows, Home, End a
 </script>
 ```
 
+## Find
+
+`find()` is a field with the rows that match it: to go somewhere, or to do something. Put it on a button and on a key, mostly Cmd or Ctrl with K. `list` gets what is typed and gives the rows, now or later. A plain string among them is a label. Arrows and Enter choose, Escape closes.
+
+```html
+<button class="ui-button" id="find-open"><ui-icon name="search"></ui-icon>Search or do something</button>
+<p class="ui-soft" id="found" role="status">Nothing chosen yet.</p>
+<script type="module">
+  import { find } from "@phantamorphism/palette";
+  const documents = [{ name: "Launch plan", icon: "page", note: "Plans" }, { name: "Who does what", icon: "page", note: "Clients" }, { name: "Budget for the spring", icon: "page", note: "Clients" }];
+  const actions = [{ name: "New document", icon: "plus", keys: "N" }, { name: "Show the history", icon: "history", keys: "H" }];
+  document.getElementById("find-open").onclick = async () => {
+    const row = await find({ hint: "Search or do something", list: (typed) => {
+      const ok = (r) => r.name.toLowerCase().includes(typed.toLowerCase()), found = documents.filter(ok), can = actions.filter(ok);
+      return [...(found.length ? ["Documents", ...found] : []), ...(can.length ? ["Actions", ...can] : [])];
+    } });
+    document.getElementById("found").textContent = row ? `Chose “${row.name}”.` : "Closed without choosing.";
+  };
+</script>
+```
+
 ## Field
 
 `ui-field` ties a label, a hint and what is wrong to an input, a select or a textarea. Set its `error` for what your own check finds. What the browser finds, such as an empty field that is `required`, shows in the same place.
@@ -272,9 +308,10 @@ For two to four short choices that take effect at once. For more, use a select. 
 
 ## List
 
-Rows to pick from. The one that is open gets `aria-current="true"`. Give a row an icon or a face, a second line in `small`, and something at its end. A `details` with `ui-group` holds rows that open and close.
+Rows to pick from. The one that is open gets `aria-current="true"`. Give a row an icon or a face, a second line in `small`, and something at its end. A `details` with `ui-group` holds rows that open and close, and `ui-label` stands over a few that belong together.
 
 ```html
+<p class="ui-label narrow">Market</p>
 <ul class="ui-list narrow">
   <li><a class="ui-item" href="#list" aria-current="true"><ui-icon name="page"></ui-icon><span class="ui-item-text">Launch plan<small>Ada, 4 min ago</small></span></a></li>
   <li><a class="ui-item" href="#list"><ui-avatar name="Notes" kind="app"></ui-avatar><span class="ui-item-text">Notes</span><small>42 MB</small><i class="ui-dot ui-is-ok" role="img" aria-label="Running"></i></a></li>
@@ -290,7 +327,7 @@ Rows to pick from. The one that is open gets `aria-current="true"`. Give a row a
 
 ## Tabs
 
-For parts of one thing, of which one shows at a time. Arrows, Home and End move between them. Parts with a `data-tab` show and hide by themselves. Without them, listen to `ui-select` and draw what you like. `pills` is the quieter look.
+For parts of one thing, of which one shows at a time. Arrows, Home and End move between them. Parts with a `data-tab` show and hide by themselves. Without them, listen to `ui-select` and draw what you like.
 
 ```html
 <ui-tabs selected="workers">
@@ -303,7 +340,7 @@ For parts of one thing, of which one shows at a time. Arrows, Home and End move 
   <div data-tab="windows">One window opens with the app.</div>
   <div data-tab="logs">Nothing has been printed yet.</div>
 </ui-tabs>
-<ui-tabs pills class="gap-above">
+<ui-tabs class="gap-above">
   <div role="tablist" aria-label="Windows">
     <button value="notes">Notes</button>
     <button value="search">Search</button>
@@ -329,7 +366,7 @@ A part of the page with a title that opens and closes. In a shell it stands besi
 
 ## Shell
 
-The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
+The frame of an app: `slot="side"` on the ground, the main part as a sheet on it, and `slot="panel"` beside that. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
 
 ```html
 <div class="frame">
@@ -343,7 +380,7 @@ The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any butto
     </nav>
     <div>
       <header class="ui-bar">
-        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" title="Apps"><ui-icon name="side"></ui-icon></button>
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" data-ui-tip="Apps"><ui-icon name="side"></ui-icon></button>
         <h3 class="ui-title">Notes</h3>
         <button class="ui-button">Restart</button>
       </header>
@@ -396,7 +433,7 @@ In place of a list or a page that has nothing in it: say so, say why, and offer 
 
 ## Chip, dot and face
 
-Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has a square mark. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
+Small marks. `colorOf(name)` gives a name the same color everywhere, here as `--who`. A chip for an agent has the sharp corner that its face has. A dot needs words beside it or an `aria-label`. A face takes a picture with `src`, and falls back on the first letter.
 
 ```html
 <div class="ui-row" id="who">
@@ -462,6 +499,16 @@ toast("Ready.");</code></pre>
 </div>
 ```
 
+## Who changed what
+
+`ui-changed` around text with `ins` and `del` in it, in the color of whoever it was: `--who` with `colorOf(name)`, or `var(--ui-who-3)` for an agent. `ui-pen` is where somebody is typing right now.
+
+```html
+<div class="ui-prose ui-changed" style="--who: var(--ui-who-3)">
+  <p>We open a stall at the harbour market on <del>6 March</del> <ins>13 March</ins><span class="ui-pen" data-name="Claude"></span>. The permit is in.</p>
+</div>
+```
+
 ## Message
 
 What was said. `ui-mine` is for the reader's own words, on the other side and in a bubble. `ui-working` says what an agent is doing right now. Answers to choose from are plain buttons in a row.
@@ -503,7 +550,7 @@ Where somebody writes a message. Enter sends, Shift and Enter makes a new line, 
 <ui-composer id="write" class="narrow">
   <span slot="about" class="ui-chip ui-bare">About “Budget for the spring”</span>
   <textarea aria-label="Message to Claude" placeholder="What should change?"></textarea>
-  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" title="Attach a file"><ui-icon name="attach"></ui-icon></button>
+  <button slot="tools" class="ui-button ui-plain ui-only" aria-label="Attach a file" data-ui-tip="Attach a file"><ui-icon name="attach"></ui-icon></button>
 </ui-composer>
 <p class="ui-soft" id="sent" role="status">Nothing sent yet.</p>
 <script type="module">
@@ -512,4 +559,12 @@ Where somebody writes a message. Enter sends, Shift and Enter makes a new line, 
   write.addEventListener("ui-send", (e) => { sent.textContent = `Sent: ${e.detail.text}`; write.busy = true; timer = setTimeout(() => { write.busy = false; }, 3000); });
   write.addEventListener("ui-stop", () => { clearTimeout(timer); write.busy = false; sent.textContent = "Stopped."; });
 </script>
+```
+
+## Ask bar
+
+A quiet bar at the foot of a page that leads to the chat. It is a button, and what it opens has the composer in it.
+
+```html
+<button class="ui-ask"><ui-avatar name="Claude" kind="agent" style="--ui-avatar: 20px"></ui-avatar><span>Ask for a change</span><kbd class="ui-key">Ctrl J</kbd></button>
 ```

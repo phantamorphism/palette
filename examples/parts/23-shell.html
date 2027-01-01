@@ -1,7 +1,7 @@
 <!--
 Shell
 Finding your way
-The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
+The frame of an app: `slot="side"` on the ground, the main part as a sheet on it, and `slot="panel"` beside that. Any button in it with `data-ui-fold` folds the side, and `remember` keeps that for the next time. `fold="strip"` leaves a strip of icons. On a narrow screen the side and the panel lie over the main part. The workspace example is a whole page made with it.
 -->
 <div class="frame">
   <ui-shell fold="strip" id="small-shell">
@@ -14,7 +14,7 @@ The frame of an app: `slot="side"`, the main part, and `slot="panel"`. Any butto
     </nav>
     <div>
       <header class="ui-bar">
-        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" title="Apps"><ui-icon name="side"></ui-icon></button>
+        <button class="ui-button ui-plain ui-only" data-ui-fold aria-label="Apps" data-ui-tip="Apps"><ui-icon name="side"></ui-icon></button>
         <h3 class="ui-title">Notes</h3>
         <button class="ui-button">Restart</button>
       </header>

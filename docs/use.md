@@ -2,6 +2,8 @@
 
 Copy `dist/palette.css` and `dist/palette.js` next to your page, or install the package. There is nothing to build and nothing else to load.
 
+For its own letters, Geist, add `dist/fonts.css` with the `dist/fonts/` folder beside it: `<link rel="stylesheet" href="fonts.css">`. Without it the system's letters stand in. The files hold the letters of Western Europe, so any other letter comes from the system too. Keep `dist/licenses/` with what you copy.
+
 ```html
 <link rel="stylesheet" href="palette.css">
 <script type="module" src="palette.js"></script>
@@ -23,9 +25,11 @@ In a script of yours: `import { ask, h, toast } from "./palette.js"`. The exampl
 - Classes and elements start with `ui-`, tokens with `--ui-`, and so do events: `ui-send`, `ui-select`, `ui-open`, `ui-close`, `ui-stop`, `ui-fold`, `ui-follow`. What an event says is in `event.detail`.
 - No color, size or font of your own where a token says the same.
 - Say what a thing is in ARIA and it looks that way: `aria-current` on the open row, `aria-pressed` on a button that stays down, `aria-busy` on one that works.
-- A button with only an icon needs an `aria-label`.
+- A button with only an icon needs an `aria-label`. `data-ui-tip` shows the same words to whoever uses a mouse or the keyboard, and `data-ui-keys` the key that does it too. Don't put anything there that isn't said elsewhere: a finger never sees it.
+- One main button in a place, if any. Everything else is quiet until it is pointed at.
+- `--ui-agent` belongs to the agent: its face, its name on what it writes, what it is doing now. Nothing else is orange, and no words are set in it.
 - The elements never add, move or remove what you put in them, only say what it is. The one exception is `ui-field`, which adds its mistake at the end.
-- Text goes in as text. `h()`, `ask()` and `toast()` never read markup.
+- Text goes in as text. `h()`, `ask()`, `find()` and `toast()` never read markup.
 
 ## A look of your own
 
