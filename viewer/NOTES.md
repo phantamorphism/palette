@@ -58,7 +58,9 @@ Linear is followed in its habits only: a list dimmer than the content, an inset 
 
 ## The icons
 
-**The agent's mark** is ours: a speech bubble with three round corners and one sharp one, the shape of the flag that carries its name where it types. Its eyes are that shape again. Only the eyes move: waiting it blinks, thinking it looks up, writing it follows the line, done it is glad, not connected they are shut. With reduced motion each state is a still. The menu under "You" also has the other candidate, the same bubble turned round into a letter a.
+**The agent's mark isn't chosen yet.** What is drawn here is a candidate that stands in, and Palette has no mark of its own: its agents show a letter. Don't take one over from here until a choice is written down in this place.
+
+The candidate is ours: a speech bubble with three round corners and one sharp one, the shape of the flag that carries its name where it types. Its eyes are that shape again. Only the eyes move: waiting it blinks, thinking it looks up, writing it follows the line, done it is glad, not connected they are shut. With reduced motion each state is a still. The menu under "You" also has the other candidate, the same bubble turned round into a letter a.
 
 **Everything else** keeps the drawing that people know, redrawn on 16 by 16 in lines of one thickness. What holds something has the mark's corner: sharp at the bottom left, round elsewhere. One drawing has one meaning and the other way round, so a few changed what they show: a new document was a pencil, an app was a tick box, comparing was a plus and minus, following the device was a striped circle.
 
