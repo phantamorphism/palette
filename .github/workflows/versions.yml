@@ -15,4 +15,4 @@ jobs:
       - uses: phantamorphism/workerd-desktop/.github/actions/versions@claude/project-thread-e7lfjg
         with:
           prefix: trial-v
-          test: npx playwright install --with-deps chromium && npm test
+          test: CHROME=$(command -v google-chrome) npm test
