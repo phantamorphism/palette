@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/phantamorphism/workerd-desktop/main/app.schema.json",
   "id": "phantamorphism.palette",
   "name": "Palette",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "The UI library: every piece of it live, in each look, light and dark.",
   "icon": "cell/icon.png",
   "compatibilityDate": "2026-12-01",
