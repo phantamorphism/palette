@@ -1,0 +1,22 @@
+<!--
+Panel on a button
+Doing something
+A `ui-panel` with `for` is small and opens from the button that `for` names, as a menu does. For a few settings or facts that belong to that button. A press beside it, Escape, or the keyboard going on closes it. With a `heading` it has a head and a Close, and without one it is only what you put in it. `align="end"` puts it at the other edge of the button.
+-->
+<div class="ui-row">
+  <button class="ui-button" id="filter"><ui-icon name="sliders"></ui-icon>Filter</button>
+  <ui-panel for="filter" heading="Filter">
+    <form class="ui-stack">
+      <ui-field><label>Changed by</label><select class="ui-input" name="by"><option>Anybody</option><option>Ada</option><option>Sam</option></select></ui-field>
+      <div>
+        <label class="ui-check"><input type="checkbox" name="drafts" checked><span>With drafts</span></label>
+        <label class="ui-check"><input type="checkbox" name="old"><span>With what is in the archive</span></label>
+      </div>
+    </form>
+  </ui-panel>
+
+  <button class="ui-button ui-plain" id="saved"><i class="ui-dot ui-is-ok"></i>Saved</button>
+  <ui-panel for="saved">
+    <dl class="ui-facts"><dt>Last change</dt><dd>4 min ago, by Ada</dd><dt>Version</dt><dd>140</dd><dt>Size</dt><dd>72 KB</dd></dl>
+  </ui-panel>
+</div>

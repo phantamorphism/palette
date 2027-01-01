@@ -1,4 +1,4 @@
-// Tabs. You write the buttons and, if you like, the parts they show. Arrows, Home and End move between them.
+// Tabs. You write the buttons and, if you like, the parts they show, in here or, for tabs in the head of a panel, in that panel. Arrows, Home and End move between them.
 import { Base, catchUp, define, idOf, isRtl, reflect, say, step, words } from "./base.js";
 
 class Tabs extends Base {
@@ -7,6 +7,7 @@ class Tabs extends Base {
   connectedCallback() {
     this.#watch ??= new MutationObserver(() => this.#tie());
     this.#watch.observe(this, { childList: true, subtree: true });
+    if (this.#home !== this) this.#watch.observe(this.#home, { childList: true });
     this.addEventListener("click", this);
     this.addEventListener("keydown", this);
     catchUp(this, "selected");
@@ -14,6 +15,8 @@ class Tabs extends Base {
   }
   disconnectedCallback() { this.#watch.disconnect(); this.removeEventListener("click", this); this.removeEventListener("keydown", this); }
   attributeChangedCallback() { if (this.isConnected) this.#tie(); }
+  /** Where its parts are. */
+  get #home() { return this.slot === "tabs" && this.parentElement?.localName === "ui-panel" ? this.parentElement : this; }
   get #buttons() { return [...this.querySelectorAll(":scope > [role=tablist] > button")]; }
   /** Never adds, moves or removes anything of yours, only says what each thing is. */
   #tie() {
@@ -21,7 +24,7 @@ class Tabs extends Base {
     const on = buttons.find((b) => b.value === this.selected) ?? buttons[0];
     for (const b of buttons) {
       set(b, "type", "button"); set(b, "role", "tab"); set(b, "aria-selected", String(b === on)); set(b, "tabindex", b === on ? "0" : "-1");
-      const shows = this.querySelector(`:scope > [data-tab="${CSS.escape(b.value)}"]`);
+      const shows = this.#home.querySelector(`:scope > [data-tab="${CSS.escape(b.value)}"]`);
       if (!shows) continue;
       set(b, "aria-controls", idOf(shows)); set(shows, "role", "tabpanel"); set(shows, "aria-labelledby", idOf(b));
       if (shows.hidden !== (b !== on)) shows.hidden = b !== on;
