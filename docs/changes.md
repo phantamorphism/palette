@@ -1,5 +1,23 @@
 # What changed
 
+## Next
+
+Additions that projects asked for. Nothing looks or works differently, and no name went.
+
+| | |
+|---|---|
+| `icon.js`, `tabs.js` | `ui-icon` and `ui-tabs` alone, for a page with no room for `palette.js` |
+| `.ui-tokens` | all of the tokens on one part of a page, or in a shadow root |
+| `--ui-size-large`, `.ui-large` | 20px, between a title and the head of a page |
+| `--ui-stroke` | how thick the lines of an icon are |
+| `gear`, `shop` | two more icons. If you added one under that name with `defineIcons()`, yours stays |
+| `flush` on `ui-shell` | the main part runs up to the edges |
+| `fold="peek"` on `ui-shell` | the folded side comes out from its edge while somebody is there |
+| `--ui-side-over` | on a `ui-shell`, how wide its side is on a phone: `100%` for all of it |
+| `scrolled` on `ui-shell` | `data-scrolled` as a property, to set when what scrolls is in a frame |
+
+And one mistake: in a `ui-shell` that lies in another, a button with `data-ui-fold` folded both. It folds its own now.
+
 ## 0.2.2
 
 Mistakes that projects found while using it. Nothing looks different, and no name went.

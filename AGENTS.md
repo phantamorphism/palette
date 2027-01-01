@@ -17,7 +17,7 @@ To use the library, read `dist/llms.txt`. This page is for changing it.
 
 `npm start` builds and shows the examples on port 8780. Change something, start it again and reload.
 
-Before you push, `npm ci`, then `npm run build` and `npm test`. The tests need a browser: `npx playwright install chromium` once, or `CHROME=/path/to/chrome`. `BROWSER=webkit` tries Safari's engine, which Cell runs in on a Mac.
+Before you push, `npm ci`, then `npm run build` and `npm test`. The tests need a browser: `npx playwright install chromium` once, or `CHROME=/path/to/chrome`. `BROWSER=webkit` tries Safari's engine, which Cell runs in on a Mac, and `FIREFOX=/path/to/firefox` the Firefox that people have.
 
 ## Versions
 
@@ -25,7 +25,7 @@ Every merge to main gets the next small version, as a tag such as `v0.3.1`, from
 
 ## Rules
 
-- `dist/palette.css`, `dist/palette.js`, `dist/llms.txt` and `cell/examples.html` are committed. Change `src/`, build, and commit both. A test compares them.
+- `dist/palette.css`, `dist/palette.js`, `dist/icon.js`, `dist/tabs.js`, `dist/llms.txt` and `cell/examples.html` are committed. Change `src/`, build, and commit both. A test compares them.
 - No dependencies for whoever uses it. `devDependencies` are only for the tests.
 - The files in `src/` become one script, so no two may use the same name at the top. Imports are one line each, and exports are `export const`, `export function` or a list in `index.js`.
 - A name that goes, or that means something else now, is written down in `docs/changes.md`.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { both, script, tokens } from "../build.js";
+import { ALONE, alone, both, script, tokens } from "../build.js";
 
 const at = (...p) => path.join(import.meta.dirname, "..", ...p), read = (...p) => fs.readFileSync(at(...p), "utf8");
 const base = tokens(), looks = fs.readdirSync(at("looks"));
@@ -34,7 +34,7 @@ for (const look of ["", ...looks]) for (const theme of ["light", "dark"]) test(`
 });
 
 test("every token that is used exists, and every one but the last few says what it is for", () => {
-  const names = new Set([...base.map((t) => t.name), "--ui-avatar", "--ui-gap"]);
+  const names = new Set([...base.map((t) => t.name), "--ui-avatar", "--ui-gap", "--ui-side-over"]);
   for (const file of ["src/ui.css", ...fs.readdirSync(at("src")).filter((f) => f.endsWith(".js")).map((f) => `src/${f}`), "examples/page.css"]) for (const [, name] of read(file).matchAll(/var\((--ui-[\w-]*\w)(?=[,)])/g)) assert.ok(names.has(name), `${file}: ${name}`);
   for (const look of looks) for (const [, name] of read("looks", look).matchAll(/(--ui-[\w-]+):/g)) assert.ok(names.has(name), `${look}: ${name}`);
   for (const t of base) assert.ok(t.about || /^--ui-(who|space)-/.test(t.name), t.name);
@@ -51,17 +51,25 @@ test("what is committed in dist/ is what the sources make", () => {
   assert.equal(read("dist/palette.js"), script(css));
   assert.deepEqual(JSON.parse(read("package.json")).dependencies ?? {}, {});
   assert.doesNotMatch(read("dist/palette.js"), /^\s*import\b/m);
+  for (const name of Object.keys(ALONE)) {
+    const code = read(`dist/${name}.js`);
+    assert.equal(code, alone(name));
+    assert.doesNotMatch(code, /^\s*import\b|CSS_TEXT/m);
+    assert.ok(code.length < 11000, `${name}.js is there to be small, and has ${code.length}`);
+  }
 });
 
 test("it loads where there is no page", async () => {
   const all = await import("../dist/palette.js");
   assert.equal(all.colorOf("Ada"), all.colorOf("Ada"));
   assert.match(all.colorOf("Ada"), /^var\(--ui-who-[1-8]\)$/);
+  assert.deepEqual(Object.keys(await import("../dist/icon.js")), ALONE.icon);
+  assert.deepEqual(Object.keys(await import("../dist/tabs.js")), ALONE.tabs);
 });
 
 test("a project that installs it can load all that it needs, by name", () => {
   const { name } = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")), fonts = fs.readFileSync(new URL("../dist/fonts.css", import.meta.url), "utf8");
-  const files = ["palette.css", "fonts.css", "llms.txt", "looks/cell.css", ...[...fonts.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1])];
+  const files = ["palette.css", "icon.js", "tabs.js", "fonts.css", "llms.txt", "looks/cell.css", ...[...fonts.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1])];
   assert.ok(files.length > 4);
   for (const file of files) assert.ok(fs.existsSync(new URL(import.meta.resolve(`${name}/${file}`))), file);
 });

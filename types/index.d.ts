@@ -94,9 +94,14 @@ export interface UiPanel extends HTMLElement {
 }
 export interface UiShell extends HTMLElement {
   folded: boolean;
-  fold: "away" | "strip";
+  /** What is left of a folded side: nothing, a strip of icons, or an edge that brings it out over the main part for as long as somebody is there. */
+  fold: "away" | "strip" | "peek";
+  /** The main part runs up to the edges, for a drawing or a page in a frame. */
+  flush: boolean;
   /** A name under which this browser keeps whether the side is folded. */
   remember: string;
+  /** Whether the main part has moved, and a bar over it gets its line. It follows what scrolls in the main part. For what scrolls in a frame, set it. */
+  scrolled: boolean;
   /** Whether there is only room for one part at a time. */
   readonly narrow: boolean;
   toggle(): void;

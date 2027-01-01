@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Only icons and tabs, an example of Palette</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../palette.css">
+<!-- 16 kB in place of 95: the two elements that this page needs, and not the rest of palette.js. -->
+<script type="module" src="../icon.js"></script>
+<script type="module" src="../tabs.js"></script>
+</head>
+<body class="ui" style="padding: 16px">
+<ui-tabs selected="stalls">
+  <div role="tablist" aria-label="Harbour market">
+    <button value="stalls">Stalls</button>
+    <button value="paths">Paths</button>
+  </div>
+  <div data-tab="stalls" class="ui-row"><ui-icon name="shop"></ui-icon>Eleven stalls along the water.</div>
+  <div data-tab="paths" class="ui-row"><ui-icon name="out"></ui-icon>Two ways out, one to the station.</div>
+</ui-tabs>
+</body>
+</html>

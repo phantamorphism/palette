@@ -25,7 +25,7 @@ Cell, from [workerd-desktop](https://github.com/phantamorphism/workerd-desktop),
 
 | | |
 |---|---|
-| [docs/use.md](docs/use.md) | How to use it, in a page, in a shadow root and with React |
+| [docs/use.md](docs/use.md) | How to use it, in a page or a part of one, in a shadow root and with React |
 | [dist/llms.txt](dist/llms.txt) | Everything in one file for an agent: the rules, the tokens and every example |
 | [docs/choices.md](docs/choices.md) | Why it is like this, and what it leaves out |
 | [docs/changes.md](docs/changes.md) | What changed, name by name |

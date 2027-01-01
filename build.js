@@ -5,14 +5,24 @@ import path from "node:path";
 const root = import.meta.dirname, at = (...p) => path.join(root, ...p), read = (...p) => fs.readFileSync(at(...p), "utf8");
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** The files that index.js names, one after the other, without their imports. So no two may use the same name at the top, and the test loads the result. */
+const head = (what) => `/*! Palette ${JSON.parse(read("package.json")).version}${what}. MIT licence. ${read("LICENSE").match(/^Copyright.*$/m)[0]} */\n`;
+/** Files of src/ one after the other, without their imports. So no two may use the same name at the top, and the test loads the result. */
+const joined = (files) => files.map((file) => read("src", file).replace(/^import .*\n/gm, "").replace(/^export (?=const|function|class|async)/gm, "").trim()).join("\n\n");
+
+/** All of it: the files that index.js names. */
 export function script(css) {
-  const index = read("src/index.js"), names = [], seen = [], body = [];
+  const index = read("src/index.js"), names = [], seen = [];
   for (const [, list] of index.matchAll(/^export \{([^}]+)\}/gm)) names.push(...list.split(",").map((s) => s.trim()));
   for (const [, file] of index.matchAll(/^(?:export .* from|import) "\.\/([\w-]+\.js)";/gm)) if (!seen.includes(file)) seen.push(file);
-  for (const file of seen) body.push(read("src", file).replace(/^import .*\n/gm, "").replace(/^export (?=const|function|class|async)/gm, "").trim());
-  const { version } = JSON.parse(read("package.json"));
-  return `/*! Palette ${version}. MIT licence. ${read("LICENSE").match(/^Copyright.*$/m)[0]} */\n/** The stylesheet, for useStyles(). */\nconst CSS_TEXT = ${JSON.stringify(css)};\n\n${body.join("\n\n")}\n\nexport { ${names.sort().join(", ")} };\n`;
+  return `${head("")}/** The stylesheet, for useStyles(). */\nconst CSS_TEXT = ${JSON.stringify(css)};\n\n${joined(seen)}\n\nexport { ${names.sort().join(", ")} };\n`;
+}
+
+/** The elements that can also be had alone, for a page with no room for the rest, and what each of those files gives. */
+export const ALONE = { icon: ["defineIcons", "icon", "iconNames"], tabs: [] };
+/** One of them, with what it is made with and without the stylesheet. */
+export function alone(name) {
+  const code = joined(["base.js", `${name}.js`]).replace(/^\/\*\*(?:(?!\*\/)[^])*\*\/\nfunction useStyles.*\n/m, "");
+  return `${head(`, only ui-${name}`)}${code}\n\nexport { ${ALONE[name].join(", ")} };\n`;
 }
 
 /** Every token: its name, its value for light and for dark, and what it is for. */
@@ -81,12 +91,13 @@ export function build() {
   fs.mkdirSync(at("dist/examples"), { recursive: true });
   fs.writeFileSync(at("dist/palette.css"), css);
   fs.writeFileSync(at("dist/palette.js"), script(css));
+  for (const name of Object.keys(ALONE)) fs.writeFileSync(at("dist", `${name}.js`), alone(name));
   fs.writeFileSync(at("dist/llms.txt"), forAgents());
   fs.copyFileSync(at("src/fonts.css"), at("dist/fonts.css"));
   for (const d of ["fonts", "licenses"]) fs.cpSync(at(d === "fonts" ? "src/fonts" : d), at("dist", d), { recursive: true });
   const page = examples();
   fs.writeFileSync(at("dist/examples/index.html"), page);
   fs.writeFileSync(at("cell/examples.html"), page); // committed, so that Cell needs no build either
-  for (const f of ["page.css", "page.js", "workspace.html", "workspace.js"]) fs.copyFileSync(at("examples", f), at("dist/examples", f));
+  for (const f of ["page.css", "page.js", "alone.html", "workspace.html", "workspace.js"]) fs.copyFileSync(at("examples", f), at("dist/examples", f));
 }
 if (process.argv[1] === import.meta.filename) { build(); console.log("Built dist/."); }

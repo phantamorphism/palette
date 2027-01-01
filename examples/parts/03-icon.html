@@ -1,9 +1,17 @@
 <!--
 Icon
 Doing something
-Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24.
+Lines in the color of the text. `defineIcons({ name: "M…" })` adds yours, as paths on 24 by 24. `--ui-size-icon` makes them larger, and `--ui-stroke` their lines thinner or thicker, on one or on all.
 -->
 <ul class="icons" id="icons"></ul>
+<div class="ui-row" style="--ui-size-icon: 32px; gap: var(--ui-space-5); margin-top: var(--ui-space-5)">
+  <ui-icon name="shop" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="shop"></ui-icon>
+  <ui-icon name="gear" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="gear"></ui-icon>
+  <ui-icon name="more" style="--ui-stroke: 1"></ui-icon>
+  <ui-icon name="more"></ui-icon>
+</div>
 <script type="module">
   import { h, icon, iconNames } from "@phantamorphism/palette";
   document.getElementById("icons").append(...iconNames().map((name) => h("li", {}, icon(name), h("small", {}, name))));
