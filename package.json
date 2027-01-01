@@ -1,6 +1,6 @@
 {
   "name": "@phantamorphism/palette",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "license": "MIT",
   "description": "A base for user interfaces that every project here can share: tokens, styles for plain HTML, and a few elements. No framework, no dependencies.",
