@@ -1,0 +1,28 @@
+<!--
+Buttons in one
+Doing something
+A few buttons that belong together, in one `ui-segmented` with `role="group"` and a name. Each does something when it is pressed, and with `aria-pressed` it can stay down. To choose one of a few, put radio buttons in it instead: see One of a few.
+-->
+<div class="ui-row">
+  <div class="ui-segmented" role="group" aria-label="Day" id="day">
+    <button class="ui-only" aria-label="The day before" data-ui-tip="The day before"><ui-icon name="left"></ui-icon></button>
+    <button>Today</button>
+    <button class="ui-only" aria-label="The day after" data-ui-tip="The day after"><ui-icon name="right"></ui-icon></button>
+  </div>
+  <span class="ui-soft" id="day-is" role="status"></span>
+</div>
+<div class="ui-row gap-above">
+  <div class="ui-segmented" role="group" aria-label="Show" id="shown">
+    <button aria-pressed="true">Names</button>
+    <button aria-pressed="false">Sizes</button>
+    <button aria-pressed="true">Links</button>
+  </div>
+</div>
+<script type="module">
+  const [before, today, after] = document.querySelectorAll("#day button");
+  let away = 0;
+  const go = (to) => { away = to; today.disabled = !to; document.getElementById("day-is").textContent = new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(to, "day"); };
+  before.onclick = () => go(away - 1); today.onclick = () => go(0); after.onclick = () => go(away + 1);
+  go(0);
+  for (const b of document.querySelectorAll("#shown button")) b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+</script>
