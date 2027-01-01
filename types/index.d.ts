@@ -59,17 +59,26 @@ export function find<T extends FindRow>(options: {
   /** What the empty field says, and its name. */
   hint: string;
   list(typed: string): readonly (T | string)[] | Promise<readonly (T | string)[]>;
+  /** The rows after the ones that are there, asked for when the end comes near. None: that was all. Without it, list gives everything. */
+  more?(typed: string, rows: readonly T[]): readonly (T | string)[] | Promise<readonly (T | string)[]>;
   icon?: string;
   /** What it says when nothing matches. */
   empty?: string;
 }): Promise<T | null>;
 
 export interface UiIcon extends HTMLElement { name: string }
-export interface UiAvatar extends HTMLElement { name: string; src: string; kind: "person" | "agent" | "app" }
+export interface UiAvatar extends HTMLElement { name: string; src: string; kind: "person" | "agent" | "app"; /** Any CSS color, best a --ui-who token. Empty: one that goes with the name. */ color: string }
 export interface UiField extends HTMLElement {
   readonly control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
   /** What is wrong. Empty: nothing. */
   error: string;
+}
+/** Around a select. Each option can say more in data-ui-note. */
+export interface UiSelect extends HTMLElement {
+  readonly control: HTMLSelectElement | null;
+  readonly open: boolean;
+  show(): void;
+  close(): void;
 }
 export interface UiTabs extends HTMLElement { /** The value of the button that is chosen. */ selected: string }
 export interface UiMenu extends HTMLElement {
@@ -82,6 +91,10 @@ export interface UiMenu extends HTMLElement {
   close(): void;
 }
 export interface UiPanel extends HTMLElement {
+  /** The id of a button. Then it is small, and opens from that. */
+  for: string;
+  align: "start" | "end";
+  button: HTMLButtonElement | null;
   heading: string;
   open: boolean;
   /** Over the corner of the page, and not beside it. */
@@ -127,7 +140,7 @@ export interface UiEvents {
 }
 declare global {
   interface HTMLElementTagNameMap {
-    "ui-icon": UiIcon; "ui-avatar": UiAvatar; "ui-field": UiField; "ui-tabs": UiTabs; "ui-menu": UiMenu;
+    "ui-icon": UiIcon; "ui-avatar": UiAvatar; "ui-field": UiField; "ui-select": UiSelect; "ui-tabs": UiTabs; "ui-menu": UiMenu;
     "ui-panel": UiPanel; "ui-shell": UiShell; "ui-log": UiLog; "ui-composer": UiComposer;
   }
   interface HTMLElementEventMap extends UiEvents {}
