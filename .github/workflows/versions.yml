@@ -1,0 +1,18 @@
+# A trial, on this branch only: its tags start with "trial-v", so nothing takes them for a version.
+name: versions
+on:
+  push: { branches: [claude/versions-trial] }
+permissions: { contents: write, issues: write }
+concurrency: versions-trial
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: phantamorphism/workerd-desktop/.github/actions/versions@claude/project-thread-e7lfjg
+        with:
+          prefix: trial-v
+          test: npx playwright install --with-deps chromium && npm test
