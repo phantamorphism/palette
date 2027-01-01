@@ -5,7 +5,7 @@ import path from "node:path";
 const root = import.meta.dirname, at = (...p) => path.join(root, ...p), read = (...p) => fs.readFileSync(at(...p), "utf8");
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-const head = (what) => `/*! Palette ${JSON.parse(read("package.json")).version}${what}. MIT licence. ${read("LICENSE").match(/^Copyright.*$/m)[0]} */\n`;
+const head = (what) => `/*! Palette${what}. MIT licence. ${read("LICENSE").match(/^Copyright.*$/m)[0]} */\n`;
 /** Files of src/ one after the other, without their imports. So no two may use the same name at the top, and the test loads the result. */
 const joined = (files) => files.map((file) => read("src", file).replace(/^import .*\n/gm, "").replace(/^export (?=const|function|class|async)/gm, "").trim()).join("\n\n");
 
@@ -14,12 +14,12 @@ export function script(css) {
   const index = read("src/index.js"), names = [], seen = [];
   for (const [, list] of index.matchAll(/^export \{([^}]+)\}/gm)) names.push(...list.split(",").map((s) => s.trim()));
   for (const [, file] of index.matchAll(/^(?:export .* from|import) "\.\/([\w-]+\.js)";/gm)) if (!seen.includes(file)) seen.push(file);
-  return `${head("")}/** The stylesheet, for useStyles(). */\nconst CSS_TEXT = ${JSON.stringify(css)};\n\n${joined(seen)}\n\nexport { ${names.sort().join(", ")} };\n`;
+  return `${head(` ${JSON.parse(read("package.json")).version}`)}/** The stylesheet, for useStyles(). */\nconst CSS_TEXT = ${JSON.stringify(css)};\n\n${joined(seen)}\n\nexport { ${names.sort().join(", ")} };\n`;
 }
 
 /** The elements that can also be had alone, for a page with no room for the rest, and what each of those files gives. */
 export const ALONE = { icon: ["defineIcons", "icon", "iconNames"], tabs: [] };
-/** One of them, with what it is made with and without the stylesheet. */
+/** One of them, without a version in it, since a new one is only written into palette.js. It comes with what it is made with, and not with the stylesheet. */
 export function alone(name) {
   const code = joined(["base.js", `${name}.js`]).replace(/^\/\*\*(?:(?!\*\/)[^])*\*\/\nfunction useStyles.*\n/m, "");
   return `${head(`, only ui-${name}`)}${code}\n\nexport { ${ALONE[name].join(", ")} };\n`;

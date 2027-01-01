@@ -1,4 +1,4 @@
-/*! Palette 0.2.2, only ui-tabs. MIT licence. Copyright (c) 2026 phantamorphism */
+/*! Palette, only ui-tabs. MIT licence. Copyright (c) 2026 phantamorphism */
 // What every part here is made with.
 
 /** Where there is no page, as on a server that draws React, the file still loads. It only defines nothing. */

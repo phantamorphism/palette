@@ -20,7 +20,7 @@ before(async () => {
   buildSync({ entryPoints: [path.join(root, "test/react.tsx")], bundle: true, format: "esm", jsx: "automatic", outfile: path.join(root, "dist/examples/react-test.js"), define: { "process.env.NODE_ENV": '"development"' } });
   fs.writeFileSync(path.join(root, "dist/examples/react-test.html"), `<!doctype html><html lang="en"><title>React</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../palette.css"><body class="ui"><div id="root"></div><script type="module" src="../palette.js"></script><script type="module" src="react-test.js"></script>`);
   const { BROWSER, CHROME, FIREFOX } = process.env;
-  if (FIREFOX) browser = await playwright.firefox.launch({ channel: "moz-firefox", executablePath: FIREFOX });
+  if (FIREFOX) browser = await playwright.firefox.launch({ channel: "moz-firefox", executablePath: FIREFOX, firefoxUserPrefs: { "ui.prefersReducedMotion": 1 } }); // there a page can't be told by itself
   else browser = await playwright[BROWSER ?? "chromium"].launch(CHROME ? { executablePath: CHROME, args: ["--no-sandbox"] } : {});
 });
 after(async () => { await browser?.close(); server?.kill(); for (const f of ["react-test.js", "react-test.html"]) fs.rmSync(path.join(root, "dist/examples", f), { force: true }); });
@@ -38,6 +38,9 @@ async function open(t, url = "", options = {}) {
 }
 /** What has the keyboard, in shadow roots too, by its name. */
 const focused = (page) => page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el.getAttribute("aria-label") ?? (el.textContent.trim() || el.id || el.localName); });
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1, `${a} and ${b}`); // Firefox puts things between two pixels
+/** What only a finger does. Playwright can't play one in the Firefox that people have. */
+const finger = { skip: process.env.FIREFOX ? "no finger here" : false };
 const keys = async (page, ...all) => { for (const k of all) await page.keyboard.press(k); };
 
 const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
@@ -92,7 +95,6 @@ test("menu: stays at its button when the window changes its size", async (t) => 
   await button.click();
   await menu.waitFor();
   const before = await x(button);
-  const near = (a, b) => assert.ok(Math.abs(a - b) < 1, `${a} and ${b}`); // Firefox puts things between two pixels
   near(await x(menu), before);
   await page.setViewportSize({ width: 600, height: 800 });
   await page.waitForFunction((was) => document.getElementById("doc-more").getBoundingClientRect().x !== was, before);
@@ -354,7 +356,7 @@ test("select that explains: with the mouse, and in a form", async (t) => {
   await box.click();
   await row("Only me").waitFor();
   const list = await page.locator("#select .ui-choices").boundingBox(), field = await box.boundingBox();
-  assert.deepEqual([list.x, list.width], [field.x, field.width]);
+  near(list.x, field.x); near(list.width, field.width);
   await box.click(); // the second press closes it
   await row("Only me").waitFor({ state: "hidden" });
   await page.waitForTimeout(100);
@@ -388,7 +390,8 @@ test("panel on a button: opens there, takes the keyboard, and goes when that goe
   await on("by");
   assert.equal(await button.getAttribute("aria-expanded"), "true");
   const [a, b] = [await button.boundingBox(), await panel.boundingBox()];
-  assert.ok(a.x === b.x && b.y > a.y + a.height && b.y < a.y + a.height + 8, JSON.stringify([a, b]));
+  near(a.x, b.x);
+  assert.ok(b.y > a.y + a.height && b.y < a.y + a.height + 8, JSON.stringify([a, b]));
   await keys(page, "Escape");
   await panel.waitFor({ state: "hidden" });
   await on("Filter");
@@ -459,7 +462,7 @@ test("tabs in the head of a panel: they choose among the parts in the panel, whi
   assert.equal(await focused(page), "New");
 });
 
-test("buttons in one: each does its own, and a finger has the whole height", async (t) => {
+test("buttons in one: each does its own, and a finger has the whole height", finger, async (t) => {
   const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), day = page.locator("#day-is");
   await page.getByRole("button", { name: "The day after" }).focus();
   await keys(page, "Enter", "Enter");
@@ -560,9 +563,6 @@ test("tip: comes with the mouse and with the keyboard, goes with Escape, and sta
   await page.locator(".ui-find").waitFor();
   await tip.waitFor({ state: "hidden" });
 });
-
-/** What only a finger does. Playwright can't play one in the Firefox that people have. */
-const finger = { skip: process.env.FIREFOX ? "no finger here" : false };
 
 test("on a phone everything that can be pressed is 44 high, and no field makes it zoom in", finger, async (t) => {
   const page = await open(t, "", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
