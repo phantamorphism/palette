@@ -10,6 +10,7 @@ import "./field.js";
 import "./tabs.js";
 import "./pop.js";
 import "./menu.js";
+import "./select.js";
 import "./panel.js";
 import "./shell.js";
 import "./log.js";
